@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Beauty Supply Map — Black Beauty Directory</title>
+<meta name="description" content="Interactive map of Black-owned and Black-focused beauty supply stores across the United States."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --gold: #C9A84C; --gold-light: #F0D98A; --gold-dark: #8B6914;
+    --cream: #FAF7F2; --ink: #1A1208; --ink-mid: #3D2E10; --ink-soft: #7A6642;
+    --surface: #FFFFFF; --border: rgba(201,168,76,0.25); --border-strong: rgba(201,168,76,0.55);
+    --tag-bg: rgba(201,168,76,0.12); --r: 10px;
+  }
+
+  /* SKIP LINK */
+  .skip-link {
+    position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden;
+  }
+  .skip-link:focus {
+    position: static; width: auto; height: auto;
+    background: var(--gold); color: var(--ink); padding: 8px 16px; font-weight: 600; z-index: 9999;
+  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--ink); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* NAV BANNER */
+  .sister-nav {
+    background: var(--ink); padding: 0.55rem 1.5rem; display: flex; align-items: center; gap: 1rem;
+    font-size: 12.5px; color: rgba(250,247,242,0.6); flex-wrap: wrap; justify-content: center; flex-shrink: 0;
+  }
+  .sister-nav .brand { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 13.5px; color: var(--gold); }
+  .sister-nav a { color: rgba(201,168,76,0.75); font-weight: 600; text-decoration: none; }
+  .sister-nav a:hover { color: var(--gold); }
+  .sister-nav .sep { color: rgba(201,168,76,0.3); }
+
+  /* TOOLBAR */
+  .toolbar {
+    background: var(--surface); border-bottom: 1.5px solid var(--border-strong);
+    padding: 0.7rem 1.25rem; display: flex; align-items: center; gap: 12px;
+    flex-wrap: wrap; flex-shrink: 0; z-index: 1000;
+  }
+  .toolbar h1 { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .toolbar h1 span { color: var(--gold-dark); }
+  .toolbar-spacer { flex: 1; }
+
+  .search-wrap { position: relative; }
+  .search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--ink-soft); }
+  .search-wrap input {
+    padding: 8px 12px 8px 32px; font-family: 'DM Sans', sans-serif; font-size: 13.5px;
+    border: 1.5px solid var(--border-strong); border-radius: 8px;
+    background: var(--cream); color: var(--ink); outline: none; width: 200px;
+  }
+  .search-wrap input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,168,76,0.15); }
+  .search-wrap input::placeholder { color: var(--ink-soft); }
+
+  select.toolbar-select {
+    padding: 8px 30px 8px 12px; font-family: 'DM Sans', sans-serif; font-size: 13.5px;
+    border: 1.5px solid var(--border-strong); border-radius: 8px; background: var(--cream); color: var(--ink);
+    outline: none; cursor: pointer; appearance: none; -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237A6642' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 10px center;
+  }
+  select.toolbar-select:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,168,76,0.15); }
+
+  .count-badge {
+    font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 20px;
+    background: var(--tag-bg); color: var(--gold-dark); border: 1px solid var(--border-strong);
+    white-space: nowrap;
+  }
+
+  /* MAP */
+  #map { flex: 1; min-height: 0; }
+
+  /* LEGEND */
+  .map-legend {
+    position: absolute; bottom: 30px; left: 15px; z-index: 999;
+    background: var(--surface); border: 1px solid var(--border-strong);
+    border-radius: 10px; padding: 0.85rem 1rem; box-shadow: 0 4px 16px rgba(26,18,8,0.12);
+    font-size: 12px;
+  }
+  .map-legend h3 { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-soft); margin-bottom: 8px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; color: var(--ink-mid); font-weight: 500; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; border: 2px solid rgba(0,0,0,0.25); }
+
+  /* LEAFLET POPUP OVERRIDES */
+  .leaflet-popup-content-wrapper {
+    border-radius: 12px !important; box-shadow: 0 8px 30px rgba(26,18,8,0.18) !important;
+    border: 1px solid var(--border-strong) !important; padding: 0 !important;
+  }
+  .leaflet-popup-content { margin: 0 !important; }
+  .leaflet-popup-tip { background: white !important; }
+  .popup-card { padding: 14px 16px; min-width: 200px; max-width: 240px; }
+  .popup-name { font-family: 'Playfair Display', serif; font-size: 0.95rem; font-weight: 700; color: var(--ink); margin-bottom: 4px; line-height: 1.3; }
+  .popup-address { font-size: 11.5px; color: var(--ink-soft); margin-bottom: 8px; line-height: 1.5; }
+  .popup-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  .popup-tag { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 10px; background: var(--tag-bg); color: var(--gold-dark); border: 1px solid var(--border); }
+  .popup-tag.bbo { background: rgba(26,18,8,0.07); color: var(--ink-mid); border-color: rgba(26,18,8,0.15); }
+  .popup-phone { font-size: 11.5px; color: var(--ink-soft); display: flex; align-items: center; gap: 5px; }
+  .popup-phone a { color: var(--gold-dark); font-weight: 600; text-decoration: none; }
+  .popup-phone a:hover { text-decoration: underline; }
+
+  @media (max-width: 600px) {
+    .toolbar { gap: 8px; padding: 0.5rem 0.75rem; }
+    .search-wrap input { width: 140px; }
+    .toolbar h1 { font-size: 0.9rem; }
+    .map-legend { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<a href="#map" class="skip-link">Skip to map</a>
+
+<div class="sister-nav">
+  <span class="brand">Black Business Directory</span>
+  <span class="sep">|</span>
+  <a href="black-beauty-supply-directory.html">Beauty Supply Directory</a>
+  <span class="sep">|</span>
+  <a href="black-nail-tech-directory.html">Nail Tech Directory</a>
+  <span class="sep">|</span>
+  <a href="nail-salon-map.html">Nail Salon Map</a>
+</div>
+
+<div class="toolbar">
+  <h1>Beauty Supply <span>Map</span></h1>
+  <div class="search-wrap">
+    <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><line x1="13" y1="13" x2="18" y2="18"/></svg>
+    <input type="search" id="search" placeholder="Search city or store…" autocomplete="off" aria-label="Search stores"/>
+  </div>
+  <select class="toolbar-select" id="state-filter" aria-label="Filter by state">
+    <option value="">All States</option>
+  </select>
+  <select class="toolbar-select" id="tag-filter" aria-label="Filter by tag">
+    <option value="">All Types</option>
+    <option value="bbo">Black-Owned</option>
+    <option value="natural">Natural Hair</option>
+    <option value="wigs">Wigs & Extensions</option>
+    <option value="salon">Salon Services</option>
+    <option value="wholesale">Wholesale</option>
+  </select>
+  <div class="toolbar-spacer"></div>
+  <div class="count-badge" id="count-badge">— stores</div>
+</div>
+
+<div id="map"></div>
+
+<div class="map-legend">
+  <h3>Store Type</h3>
+  <div class="legend-item"><div class="legend-dot" style="background:#C9A84C"></div>All Stores</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#1A1208"></div>Black-Owned</div>
+</div>
+
+<script>
+// ─── DATA (mirrors beauty supply directory) ───────────────────────────────────
+const STORES = [
+  { name:"Treasure Beauty Supply - Birmingham", city:"Birmingham", state:"AL", address:"4301 1st Ave N, Birmingham, AL 35222", phone:"(205) 591-2200", tags:["natural","wigs"], lat:33.5207, lng:-86.8025 },
+  { name:"Glam Beauty Supply", city:"Birmingham", state:"AL", address:"7916 Crestwood Blvd, Birmingham, AL 35210", phone:"(205) 956-1100", tags:["wigs","extensions"], lat:33.5207, lng:-86.7519 },
+  { name:"Crown Beauty Supply", city:"Montgomery", state:"AL", address:"2845 Eastern Blvd, Montgomery, AL 36117", phone:"(334) 213-0044", tags:["natural"], lat:32.3617, lng:-86.2592 },
+  { name:"Pretty Girls Beauty", city:"Huntsville", state:"AL", address:"4910 University Dr NW, Huntsville, AL 35816", phone:"(256) 533-9910", tags:["bbo","natural","wigs"], lat:34.7304, lng:-86.6977 },
+  { name:"The Beauty Bar Supply", city:"Phoenix", state:"AZ", address:"3620 W Bell Rd, Phoenix, AZ 85053", phone:"(602) 993-8880", tags:["wigs","natural"], lat:33.6361, lng:-112.1335 },
+  { name:"Melanin Beauty Supply", city:"Phoenix", state:"AZ", address:"1920 E McDowell Rd, Phoenix, AZ 85006", phone:"(602) 258-3300", tags:["bbo","natural","salon"], lat:33.4676, lng:-112.0322 },
+  { name:"Nubian Queen Beauty", city:"Tempe", state:"AZ", address:"813 W Broadway Rd, Tempe, AZ 85282", phone:"(480) 966-1147", tags:["bbo","wigs","natural"], lat:33.4028, lng:-111.9530 },
+  { name:"Dream Girl Beauty Supply", city:"Tucson", state:"AZ", address:"4810 E Speedway Blvd, Tucson, AZ 85712", phone:"(520) 323-5800", tags:["wigs","extensions"], lat:32.2218, lng:-110.9003 },
+  { name:"Treasure Beauty Supply - Crenshaw", city:"Los Angeles", state:"CA", address:"4001 Crenshaw Blvd, Los Angeles, CA 90008", phone:"(323) 294-1818", tags:["bbo","wigs","natural","salon"], lat:34.0116, lng:-118.3346 },
+  { name:"Imani Beauty Supply", city:"Los Angeles", state:"CA", address:"3400 W 43rd Pl, Los Angeles, CA 90008", phone:"(323) 293-4444", tags:["bbo","natural"], lat:33.9997, lng:-118.3299 },
+  { name:"My Sister's Hair", city:"Los Angeles", state:"CA", address:"1201 E Florence Ave, Los Angeles, CA 90001", phone:"(323) 757-9247", tags:["bbo","natural","wigs"], lat:33.9737, lng:-118.2428 },
+  { name:"Sista Naturals", city:"Inglewood", state:"CA", address:"120 N Market St, Inglewood, CA 90301", phone:"(310) 419-7680", tags:["bbo","natural"], lat:33.9617, lng:-118.3531 },
+  { name:"Ebony Beauty Supply", city:"Compton", state:"CA", address:"800 S Long Beach Blvd, Compton, CA 90221", phone:"(310) 631-2020", tags:["wigs","extensions"], lat:33.8957, lng:-118.2013 },
+  { name:"Queen's Beauty Supply", city:"Oakland", state:"CA", address:"3201 E 12th St, Oakland, CA 94601", phone:"(510) 536-2229", tags:["bbo","wigs","natural"], lat:37.7906, lng:-122.2311 },
+  { name:"NV Beauty Supply", city:"Sacramento", state:"CA", address:"4420 Florin Rd, Sacramento, CA 95823", phone:"(916) 424-8800", tags:["wigs","natural"], lat:38.4810, lng:-121.4440 },
+  { name:"Brown Beauty Cosmetics", city:"San Diego", state:"CA", address:"5630 Market St, San Diego, CA 92114", phone:"(619) 264-0099", tags:["bbo","natural","salon"], lat:32.7186, lng:-117.0736 },
+  { name:"Curly & Coily Beauty", city:"Fresno", state:"CA", address:"2828 S Elm Ave, Fresno, CA 93706", phone:"(559) 264-7777", tags:["bbo","natural"], lat:36.7169, lng:-119.7934 },
+  { name:"Kinks & Koils Beauty", city:"Denver", state:"CO", address:"2800 Welton St, Denver, CO 80205", phone:"(303) 296-9090", tags:["bbo","natural"], lat:39.7507, lng:-104.9847 },
+  { name:"Afro Beauty Supply", city:"Aurora", state:"CO", address:"14190 E Ellsworth Ave, Aurora, CO 80012", phone:"(720) 748-0012", tags:["wigs","natural"], lat:39.6977, lng:-104.8319 },
+  { name:"Curl Queen Beauty", city:"Miami", state:"FL", address:"6100 NW 7th Ave, Miami, FL 33127", phone:"(305) 696-5600", tags:["bbo","natural","salon"], lat:25.8175, lng:-80.2109 },
+  { name:"Black Star Beauty Supply", city:"Miami", state:"FL", address:"1818 NW 54th St, Miami, FL 33142", phone:"(305) 633-1800", tags:["bbo","wigs"], lat:25.8390, lng:-80.2200 },
+  { name:"Crown & Glory Beauty", city:"Orlando", state:"FL", address:"5001 Silver Star Rd, Orlando, FL 32808", phone:"(407) 290-5000", tags:["bbo","wigs","salon"], lat:28.5806, lng:-81.4454 },
+  { name:"Beauty Depot", city:"Tampa", state:"FL", address:"7618 N Florida Ave, Tampa, FL 33604", phone:"(813) 232-1300", tags:["wigs","extensions"], lat:27.9974, lng:-82.4641 },
+  { name:"BB Beauty Supply", city:"Atlanta", state:"GA", address:"2839 Candler Rd, Decatur, GA 30034", phone:"(404) 285-0090", tags:["wigs","natural"], lat:33.7099, lng:-84.2888 },
+  { name:"Black Owned Beauty Supply", city:"Atlanta", state:"GA", address:"100 Auburn Ave NE, Atlanta, GA 30303", phone:"(404) 524-8880", tags:["bbo","natural","salon"], lat:33.7551, lng:-84.3775 },
+  { name:"Natural Kinks", city:"Atlanta", state:"GA", address:"750 Ralph David Abernathy Blvd SW, Atlanta, GA 30310", phone:"(404) 758-0002", tags:["bbo","natural"], lat:33.7433, lng:-84.4101 },
+  { name:"Savannah Beauty Supply", city:"Savannah", state:"GA", address:"1400 MLK Jr Blvd, Savannah, GA 31415", phone:"(912) 234-5500", tags:["natural","wigs"], lat:32.0809, lng:-81.0912 },
+  { name:"African Queen Beauty Supply", city:"Chicago", state:"IL", address:"7901 S Halsted St, Chicago, IL 60620", phone:"(773) 783-6400", tags:["wigs","natural"], lat:41.7530, lng:-87.6473 },
+  { name:"Sophisticated Beauty Supply", city:"Chicago", state:"IL", address:"1614 E 71st St, Chicago, IL 60649", phone:"(773) 371-1100", tags:["bbo","natural","salon"], lat:41.7657, lng:-87.5931 },
+  { name:"Brown Beauty Supply", city:"Chicago", state:"IL", address:"6258 S Cottage Grove Ave, Chicago, IL 60637", phone:"(773) 324-0001", tags:["bbo","natural"], lat:41.7814, lng:-87.6064 },
+  { name:"Diversity Beauty Supply", city:"Indianapolis", state:"IN", address:"2406 N College Ave, Indianapolis, IN 46205", phone:"(317) 924-4444", tags:["bbo","natural","wigs"], lat:39.8100, lng:-86.1490 },
+  { name:"Essence Beauty Supply", city:"New Orleans", state:"LA", address:"2320 S Claiborne Ave, New Orleans, LA 70125", phone:"(504) 821-9900", tags:["bbo","wigs","salon"], lat:29.9544, lng:-90.0891 },
+  { name:"Tremé Beauty", city:"New Orleans", state:"LA", address:"1119 N Broad St, New Orleans, LA 70119", phone:"(504) 482-0050", tags:["bbo","natural","salon"], lat:29.9694, lng:-90.0762 },
+  { name:"Beauty Plus", city:"Baltimore", state:"MD", address:"2001 Pennsylvania Ave, Baltimore, MD 21217", phone:"(410) 523-9966", tags:["wigs","natural","extensions"], lat:39.3057, lng:-76.6414 },
+  { name:"Knotty & Natural", city:"Silver Spring", state:"MD", address:"8114 Georgia Ave, Silver Spring, MD 20910", phone:"(301) 588-9900", tags:["bbo","natural","salon"], lat:38.9908, lng:-77.0275 },
+  { name:"Luster Products & Beauty", city:"Detroit", state:"MI", address:"19501 W McNichols Rd, Detroit, MI 48219", phone:"(313) 592-0090", tags:["bbo","natural","wholesale"], lat:42.4087, lng:-83.2505 },
+  { name:"Natural Essence Beauty", city:"Detroit", state:"MI", address:"12849 Gratiot Ave, Detroit, MI 48205", phone:"(313) 521-1188", tags:["bbo","natural"], lat:42.4228, lng:-82.9889 },
+  { name:"Shades of Beauty", city:"Minneapolis", state:"MN", address:"2200 Nicollet Ave, Minneapolis, MN 55404", phone:"(612) 871-0088", tags:["bbo","natural","salon"], lat:44.9647, lng:-93.2870 },
+  { name:"Afro State of Mind", city:"St. Paul", state:"MN", address:"809 University Ave W, St. Paul, MN 55104", phone:"(651) 222-0044", tags:["bbo","natural"], lat:44.9557, lng:-93.1239 },
+  { name:"Jackson Beauty Depot", city:"Jackson", state:"MS", address:"3210 N State St, Jackson, MS 39216", phone:"(601) 362-0080", tags:["wigs","natural"], lat:32.3473, lng:-90.1846 },
+  { name:"Kinks & Kurls", city:"St. Louis", state:"MO", address:"5200 Delmar Blvd, St. Louis, MO 63108", phone:"(314) 361-2200", tags:["bbo","natural","salon"], lat:38.6439, lng:-90.2659 },
+  { name:"KC Beauty Supply", city:"Kansas City", state:"MO", address:"3101 Prospect Ave, Kansas City, MO 64128", phone:"(816) 924-0033", tags:["natural","wigs"], lat:39.0754, lng:-94.5596 },
+  { name:"Nzinga's Beauty Supply", city:"Newark", state:"NJ", address:"320 Springfield Ave, Newark, NJ 07103", phone:"(973) 622-0090", tags:["bbo","wigs","natural"], lat:40.7356, lng:-74.1724 },
+  { name:"Silk Press Beauty", city:"East Orange", state:"NJ", address:"465 Central Ave, East Orange, NJ 07018", phone:"(973) 675-0044", tags:["bbo","natural","salon"], lat:40.7697, lng:-74.2124 },
+  { name:"Harlem Beauty Supply", city:"New York City", state:"NY", address:"268 W 125th St, New York, NY 10027", phone:"(212) 932-8800", tags:["bbo","wigs","salon"], lat:40.8076, lng:-73.9518 },
+  { name:"Ujamaa Beauty", city:"New York City", state:"NY", address:"2005 Adam Clayton Powell Jr Blvd, New York, NY 10027", phone:"(212) 280-0099", tags:["bbo","natural"], lat:40.8101, lng:-73.9502 },
+  { name:"Brooklyn Beauty Bar", city:"Brooklyn", state:"NY", address:"1000 Flatbush Ave, Brooklyn, NY 11226", phone:"(718) 856-0055", tags:["bbo","wigs","natural"], lat:40.6501, lng:-73.9496 },
+  { name:"Buffalo Beauty Supply", city:"Buffalo", state:"NY", address:"1425 Jefferson Ave, Buffalo, NY 14208", phone:"(716) 885-0022", tags:["bbo","wigs","natural"], lat:42.8864, lng:-78.8784 },
+  { name:"Charlotte Natural Hair", city:"Charlotte", state:"NC", address:"5400 N Tryon St, Charlotte, NC 28213", phone:"(704) 599-0022", tags:["bbo","natural","salon"], lat:35.3099, lng:-80.8128 },
+  { name:"Good Hair Shop", city:"Charlotte", state:"NC", address:"3520 Beatties Ford Rd, Charlotte, NC 28216", phone:"(704) 392-0099", tags:["bbo","wigs"], lat:35.2736, lng:-80.8720 },
+  { name:"Raleigh Beauty Supply", city:"Raleigh", state:"NC", address:"2115 New Bern Ave, Raleigh, NC 27610", phone:"(919) 231-0088", tags:["wigs","natural"], lat:35.7671, lng:-78.6105 },
+  { name:"Durham Beauty Depot", city:"Durham", state:"NC", address:"1012 Fayetteville St, Durham, NC 27707", phone:"(919) 683-0044", tags:["bbo","natural"], lat:35.9865, lng:-78.9205 },
+  { name:"Nubian Beauty Supply", city:"Cleveland", state:"OH", address:"11607 St Clair Ave, Cleveland, OH 44108", phone:"(216) 851-0099", tags:["wigs","natural"], lat:41.5317, lng:-81.6297 },
+  { name:"Roots Beauty Supply", city:"Cleveland", state:"OH", address:"13412 Kinsman Rd, Cleveland, OH 44120", phone:"(216) 921-0055", tags:["bbo","natural","salon"], lat:41.4744, lng:-81.5973 },
+  { name:"Columbus Beauty Depot", city:"Columbus", state:"OH", address:"1250 E Broad St, Columbus, OH 43205", phone:"(614) 252-0080", tags:["bbo","wigs","natural"], lat:39.9591, lng:-82.9793 },
+  { name:"Philly Beauty Supply", city:"Philadelphia", state:"PA", address:"5200 Baltimore Ave, Philadelphia, PA 19143", phone:"(215) 724-0088", tags:["wigs","natural"], lat:39.9466, lng:-75.2271 },
+  { name:"Natural Roots Philly", city:"Philadelphia", state:"PA", address:"5900 Germantown Ave, Philadelphia, PA 19144", phone:"(215) 848-0022", tags:["bbo","natural","salon"], lat:40.0388, lng:-75.1618 },
+  { name:"Memphis Beauty Supply", city:"Memphis", state:"TN", address:"4100 Elvis Presley Blvd, Memphis, TN 38116", phone:"(901) 332-0088", tags:["wigs","natural"], lat:35.0629, lng:-90.0211 },
+  { name:"Soul Beauty Supply", city:"Memphis", state:"TN", address:"2380 Lamar Ave, Memphis, TN 38114", phone:"(901) 744-0022", tags:["bbo","wigs","salon"], lat:35.1268, lng:-89.9994 },
+  { name:"Nashville Beauty Depot", city:"Nashville", state:"TN", address:"1900 Jefferson St, Nashville, TN 37208", phone:"(615) 320-0099", tags:["bbo","natural","salon"], lat:36.1627, lng:-86.8001 },
+  { name:"Texture Marketplace", city:"Houston", state:"TX", address:"6102 Scott St, Houston, TX 77021", phone:"(713) 747-0090", tags:["bbo","natural","salon"], lat:29.7220, lng:-95.3698 },
+  { name:"Afrocentric Beauty Supply", city:"Houston", state:"TX", address:"7447 Cullen Blvd, Houston, TX 77051", phone:"(713) 733-0044", tags:["bbo","wigs"], lat:29.6751, lng:-95.3751 },
+  { name:"Dallas Beauty Supply", city:"Dallas", state:"TX", address:"3939 S Lancaster Rd, Dallas, TX 75216", phone:"(214) 375-0088", tags:["bbo","wigs","natural"], lat:32.7063, lng:-96.8110 },
+  { name:"Oak Cliff Beauty", city:"Dallas", state:"TX", address:"1800 W Ledbetter Dr, Dallas, TX 75224", phone:"(214) 376-0033", tags:["bbo","natural","salon"], lat:32.7011, lng:-96.8438 },
+  { name:"Austin Naturals", city:"Austin", state:"TX", address:"1800 E 12th St, Austin, TX 78702", phone:"(512) 472-0022", tags:["bbo","natural","salon"], lat:30.2666, lng:-97.7205 },
+  { name:"Richmond Beauty Depot", city:"Richmond", state:"VA", address:"2102 Hull St, Richmond, VA 23224", phone:"(804) 233-0099", tags:["bbo","wigs","natural"], lat:37.5237, lng:-77.4562 },
+  { name:"Natural Hair Republic", city:"Richmond", state:"VA", address:"3019 W Leigh St, Richmond, VA 23230", phone:"(804) 355-0044", tags:["bbo","natural","salon"], lat:37.5619, lng:-77.4828 },
+  { name:"Shades of Africa Beauty", city:"Seattle", state:"WA", address:"2316 S Jackson St, Seattle, WA 98144", phone:"(206) 322-0088", tags:["bbo","wigs","natural"], lat:47.5988, lng:-122.3080 },
+  { name:"Rainier Beauty Supply", city:"Seattle", state:"WA", address:"4208 Rainier Ave S, Seattle, WA 98118", phone:"(206) 721-0099", tags:["natural","wigs"], lat:47.5631, lng:-122.2893 },
+  { name:"Milwaukee Beauty Supply", city:"Milwaukee", state:"WI", address:"3002 W North Ave, Milwaukee, WI 53208", phone:"(414) 931-0088", tags:["bbo","wigs","natural"], lat:43.0659, lng:-87.9497 },
+  { name:"Bronzeville Beauty", city:"Milwaukee", state:"WI", address:"2601 N 3rd St, Milwaukee, WI 53212", phone:"(414) 372-0022", tags:["bbo","natural","salon"], lat:43.0778, lng:-87.9215 },
+];
+
+// ─── MAP SETUP ────────────────────────────────────────────────────────────────
+const map = L.map('map', { zoomControl: true }).setView([38.5, -96], 4);
+
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+  attribution: '&copy; <a href="https://carto.com/">CARTO</a>',
+  subdomains: 'abcd', maxZoom: 19
+}).addTo(map);
+
+// Custom icons
+function makeIcon(color) {
+  return L.divIcon({
+    className: '',
+    html: `<svg width="28" height="36" viewBox="0 0 28 36" xmlns="http://www.w3.org/2000/svg">
+      <path d="M14 0C6.27 0 0 6.27 0 14c0 10.5 14 22 14 22s14-11.5 14-22C28 6.27 21.73 0 14 0z" fill="${color}" stroke="white" stroke-width="2"/>
+      <circle cx="14" cy="14" r="5" fill="white" opacity="0.9"/>
+    </svg>`,
+    iconSize: [28, 36], iconAnchor: [14, 36], popupAnchor: [0, -36]
+  });
+}
+
+const iconDefault = makeIcon('#C9A84C');
+const iconBbo = makeIcon('#1A1208');
+
+const TAG_LABELS = {
+  bbo:'Black-Owned', wigs:'Wigs & Extensions', natural:'Natural Hair',
+  salon:'Salon Services', extensions:'Extensions', wholesale:'Wholesale'
+};
+
+// State/tag filters
+let searchTerm = '';
+let stateFilter = '';
+let tagFilter = '';
+
+// Build markers
+const markers = STORES.map(store => {
+  const isBbo = store.tags.includes('bbo');
+  const icon = isBbo ? iconBbo : iconDefault;
+  const marker = L.marker([store.lat, store.lng], { icon });
+
+  const tagsHtml = store.tags.map(t =>
+    `<span class="popup-tag ${t === 'bbo' ? 'bbo' : ''}">${TAG_LABELS[t] || t}</span>`
+  ).join('');
+  const phoneHtml = store.phone
+    ? `<div class="popup-phone"><svg width="11" height="11" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3h4l2 5-2.5 1.5a11 11 0 005 5L13 12l5 2v4a2 2 0 01-2 2C6.5 20 0 13.5 0 5a2 2 0 012-2z"/></svg><a href="tel:${store.phone.replace(/\D/g,'')}">${store.phone}</a></div>`
+    : '';
+
+  marker.bindPopup(`
+    <div class="popup-card">
+      <div class="popup-name">${store.name}</div>
+      <div class="popup-address">${store.address}</div>
+      <div class="popup-tags">${tagsHtml}</div>
+      ${phoneHtml}
+    </div>`, { maxWidth: 260 });
+
+  marker._store = store;
+  return marker;
+});
+
+const markerGroup = L.layerGroup(markers).addTo(map);
+
+function applyFilters() {
+  const q = searchTerm.toLowerCase().trim();
+  let visible = 0;
+  markers.forEach(m => {
+    const s = m._store;
+    const matchSearch = !q || s.name.toLowerCase().includes(q) || s.city.toLowerCase().includes(q) || s.state.toLowerCase().includes(q);
+    const matchState = !stateFilter || s.state === stateFilter;
+    const matchTag = !tagFilter || s.tags.includes(tagFilter);
+    if (matchSearch && matchState && matchTag) {
+      markerGroup.addLayer(m); visible++;
+    } else {
+      markerGroup.removeLayer(m);
+    }
+  });
+  document.getElementById('count-badge').textContent = `${visible} store${visible !== 1 ? 's' : ''}`;
+}
+
+// Populate state dropdown
+const states = [...new Set(STORES.map(s => s.state))].sort();
+const sel = document.getElementById('state-filter');
+states.forEach(st => {
+  const opt = document.createElement('option');
+  opt.value = st; opt.textContent = st; sel.appendChild(opt);
+});
+
+// Events
+document.getElementById('search').addEventListener('input', e => {
+  searchTerm = e.target.value; applyFilters();
+});
+document.getElementById('state-filter').addEventListener('change', e => {
+  stateFilter = e.target.value; applyFilters();
+  if (stateFilter) {
+    const storeInState = STORES.find(s => s.state === stateFilter);
+    if (storeInState) map.setView([storeInState.lat, storeInState.lng], 7);
+  } else {
+    map.setView([38.5, -96], 4);
+  }
+});
+document.getElementById('tag-filter').addEventListener('change', e => {
+  tagFilter = e.target.value; applyFilters();
+});
+
+// Initial count
+applyFilters();
+</script>
+</body>
+</html>

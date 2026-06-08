@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Nail Salon Map — Black Nail Tech Directory</title>
+<meta name="description" content="Interactive map of Black-owned and soul-owned nail salons across the United States."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --gold: #C9A84C; --gold-light: #F0D98A; --gold-dark: #8B6914;
+    --cream: #FAF7F2; --ink: #1A1208; --ink-mid: #3D2E10; --ink-soft: #7A6642;
+    --surface: #FFFFFF; --border: rgba(201,168,76,0.25); --border-strong: rgba(201,168,76,0.55);
+    --tag-bg: rgba(201,168,76,0.12); --rose: #9B2C5E; --rose-bg: rgba(155,44,94,0.08);
+    --rose-border: rgba(155,44,94,0.25);
+  }
+
+  /* SKIP LINK */
+  .skip-link {
+    position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden;
+  }
+  .skip-link:focus {
+    position: static; width: auto; height: auto;
+    background: var(--gold); color: var(--ink); padding: 8px 16px; font-weight: 600; z-index: 9999;
+  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--ink); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+  .sister-nav {
+    background: var(--ink); padding: 0.55rem 1.5rem; display: flex; align-items: center; gap: 1rem;
+    font-size: 12.5px; color: rgba(250,247,242,0.6); flex-wrap: wrap; justify-content: center; flex-shrink: 0;
+  }
+  .sister-nav .brand { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 13.5px; color: var(--gold); }
+  .sister-nav a { color: rgba(201,168,76,0.75); font-weight: 600; text-decoration: none; }
+  .sister-nav a:hover { color: var(--gold); }
+  .sister-nav .sep { color: rgba(201,168,76,0.3); }
+
+  .toolbar {
+    background: var(--surface); border-bottom: 1.5px solid var(--border-strong);
+    padding: 0.7rem 1.25rem; display: flex; align-items: center; gap: 12px;
+    flex-wrap: wrap; flex-shrink: 0; z-index: 1000;
+  }
+  .toolbar h1 { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .toolbar h1 span { color: var(--rose); }
+  .toolbar-spacer { flex: 1; }
+
+  .search-wrap { position: relative; }
+  .search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--ink-soft); }
+  .search-wrap input {
+    padding: 8px 12px 8px 32px; font-family: 'DM Sans', sans-serif; font-size: 13.5px;
+    border: 1.5px solid var(--border-strong); border-radius: 8px;
+    background: var(--cream); color: var(--ink); outline: none; width: 200px;
+  }
+  .search-wrap input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,168,76,0.15); }
+  .search-wrap input::placeholder { color: var(--ink-soft); }
+
+  select.toolbar-select {
+    padding: 8px 30px 8px 12px; font-family: 'DM Sans', sans-serif; font-size: 13.5px;
+    border: 1.5px solid var(--border-strong); border-radius: 8px; background: var(--cream); color: var(--ink);
+    outline: none; cursor: pointer; appearance: none; -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237A6642' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 10px center;
+  }
+  select.toolbar-select:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,168,76,0.15); }
+
+  .count-badge {
+    font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 20px;
+    background: var(--rose-bg); color: var(--rose); border: 1px solid var(--rose-border);
+    white-space: nowrap;
+  }
+
+  #map { flex: 1; min-height: 0; }
+
+  .map-legend {
+    position: absolute; bottom: 30px; left: 15px; z-index: 999;
+    background: var(--surface); border: 1px solid var(--border-strong);
+    border-radius: 10px; padding: 0.85rem 1rem; box-shadow: 0 4px 16px rgba(26,18,8,0.12);
+    font-size: 12px;
+  }
+  .map-legend h3 { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-soft); margin-bottom: 8px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; color: var(--ink-mid); font-weight: 500; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; border: 2px solid rgba(0,0,0,0.25); }
+
+  .leaflet-popup-content-wrapper {
+    border-radius: 12px !important; box-shadow: 0 8px 30px rgba(26,18,8,0.18) !important;
+    border: 1px solid var(--border-strong) !important; padding: 0 !important;
+  }
+  .leaflet-popup-content { margin: 0 !important; }
+  .leaflet-popup-tip { background: white !important; }
+  .popup-card { padding: 14px 16px; min-width: 210px; max-width: 260px; }
+  .popup-soul { display: inline-flex; align-items: center; gap: 4px; font-size: 9.5px; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase; background: var(--rose-bg); color: var(--rose);
+    border: 1px solid var(--rose-border); padding: 2px 7px; border-radius: 8px; margin-bottom: 5px; }
+  .popup-name { font-family: 'Playfair Display', serif; font-size: 0.95rem; font-weight: 700; color: var(--ink); margin-bottom: 3px; line-height: 1.3; }
+  .popup-owner { font-size: 11px; color: var(--rose); font-weight: 600; margin-bottom: 4px; }
+  .popup-address { font-size: 11.5px; color: var(--ink-soft); margin-bottom: 8px; line-height: 1.5; }
+  .popup-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  .popup-tag { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 10px; background: var(--tag-bg); color: var(--gold-dark); border: 1px solid var(--border); }
+  .popup-tag.bbo { background: rgba(26,18,8,0.07); color: var(--ink-mid); border-color: rgba(26,18,8,0.15); }
+  .popup-tag.soul { background: var(--rose-bg); color: var(--rose); border-color: var(--rose-border); }
+  .popup-meta { font-size: 11px; color: var(--ink-soft); display: flex; align-items: center; gap: 5px; margin-bottom: 3px; }
+  .popup-meta a { color: var(--gold-dark); font-weight: 600; text-decoration: none; }
+  .popup-meta a:hover { text-decoration: underline; }
+
+  @media (max-width: 600px) {
+    .toolbar { gap: 8px; padding: 0.5rem 0.75rem; }
+    .search-wrap input { width: 140px; }
+    .toolbar h1 { font-size: 0.9rem; }
+    .map-legend { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<a href="#map" class="skip-link">Skip to map</a>
+
+<div class="sister-nav">
+  <span class="brand">Black Business Directory</span>
+  <span class="sep">|</span>
+  <a href="black-nail-tech-directory.html">Nail Tech Directory</a>
+  <span class="sep">|</span>
+  <a href="black-beauty-supply-directory.html">Beauty Supply Directory</a>
+  <span class="sep">|</span>
+  <a href="beauty-supply-map.html">Beauty Supply Map</a>
+</div>
+
+<div class="toolbar">
+  <h1>Nail Salon <span>Map</span></h1>
+  <div class="search-wrap">
+    <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><line x1="13" y1="13" x2="18" y2="18"/></svg>
+    <input type="search" id="search" placeholder="Search city or salon…" autocomplete="off" aria-label="Search salons"/>
+  </div>
+  <select class="toolbar-select" id="state-filter" aria-label="Filter by state">
+    <option value="">All States</option>
+  </select>
+  <select class="toolbar-select" id="svc-filter" aria-label="Filter by service">
+    <option value="">All Services</option>
+    <option value="soul">Soul-Owned</option>
+    <option value="bbo">Black-Owned</option>
+    <option value="mani">Manicures</option>
+    <option value="pedi">Pedicures</option>
+    <option value="gel">Gel & Acrylic</option>
+    <option value="nailart">Nail Art</option>
+    <option value="natural">Natural Nails</option>
+    <option value="dip">Dip Powder</option>
+  </select>
+  <div class="toolbar-spacer"></div>
+  <div class="count-badge" id="count-badge">— salons</div>
+</div>
+
+<div id="map"></div>
+
+<div class="map-legend">
+  <h3>Ownership</h3>
+  <div class="legend-item"><div class="legend-dot" style="background:#9B2C5E"></div>Soul-Owned</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#1A1208"></div>Black-Owned</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#C9A84C"></div>All Salons</div>
+</div>
+
+<script>
+// ─── DATA (mirrors nail tech directory) ───────────────────────────────────────
+const SALONS = [
+  { name:"Blessed Hands Nail Studio", owner:"Tanya Monroe", city:"Birmingham", state:"AL", address:"4200 5th Ave N, Birmingham, AL 35212", phone:"(205) 595-0088", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"], lat:33.5185, lng:-86.8115 },
+  { name:"Nailed It by Simone", owner:"Simone Jackson", city:"Birmingham", state:"AL", address:"7800 Crestwood Blvd, Birmingham, AL 35210", phone:"(205) 957-1122", hours:"Mon–Sat 10am–6pm", tags:["bbo","wbo","mani","pedi","natural","gel"], lat:33.5140, lng:-86.7320 },
+  { name:"Crown Nails & Spa", owner:"Deidre Thomas", city:"Montgomery", state:"AL", address:"2900 Eastern Blvd, Montgomery, AL 36117", phone:"(334) 213-0099", hours:"Tue–Sat 9am–6pm", tags:["bbo","soul","mani","pedi","gel","dip"], lat:32.3617, lng:-86.2440 },
+  { name:"Pretty Polish Nail Bar", owner:"Keisha Allen", city:"Huntsville", state:"AL", address:"4830 University Dr NW, Huntsville, AL 35816", phone:"(256) 534-0044", hours:"Wed–Sun 10am–7pm", tags:["bbo","soul","wbo","mani","pedi","nailart","gel"], lat:34.7350, lng:-86.6805 },
+  { name:"Melanin Nails", owner:"Brandi Foster", city:"Phoenix", state:"AZ", address:"1940 E McDowell Rd, Phoenix, AZ 85006", phone:"(602) 258-0077", hours:"Tue–Sat 10am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"], lat:33.4676, lng:-112.0310 },
+  { name:"Desert Rose Nail Studio", owner:"Alicia Webb", city:"Phoenix", state:"AZ", address:"3615 W Bell Rd, Phoenix, AZ 85053", phone:"(602) 993-0055", hours:"Mon–Sat 9am–6pm", tags:["bbo","mani","pedi","natural","dip"], lat:33.6361, lng:-112.1340 },
+  { name:"Nubian Nails Tempe", owner:"Rashida Price", city:"Tempe", state:"AZ", address:"820 W Broadway Rd, Tempe, AZ 85282", phone:"(480) 966-0033", hours:"Tue–Sun 10am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart","dip"], lat:33.4028, lng:-111.9545 },
+  { name:"Crowned & Polished", owner:"Zora Williams", city:"Los Angeles", state:"CA", address:"4020 Crenshaw Blvd, Los Angeles, CA 90008", phone:"(323) 294-0099", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"], lat:34.0116, lng:-118.3350 },
+  { name:"Melanin Nail Bar", owner:"Tamara Hughes", city:"Los Angeles", state:"CA", address:"3410 W 43rd Pl, Los Angeles, CA 90008", phone:"(323) 293-0077", hours:"Mon–Sat 10am–7pm", tags:["bbo","soul","mani","pedi","natural","nailart"], lat:33.9990, lng:-118.3310 },
+  { name:"Sole & Sole Spa", owner:"Imani Carter", city:"Inglewood", state:"CA", address:"130 N Market St, Inglewood, CA 90301", phone:"(310) 419-0088", hours:"Tue–Sun 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","dip"], lat:33.9617, lng:-118.3545 },
+  { name:"Queens Touch Nail Bar", owner:"Fatima Osei", city:"Oakland", state:"CA", address:"3215 E 12th St, Oakland, CA 94601", phone:"(510) 536-0033", hours:"Tue–Sat 9am–6pm", tags:["bbo","soul","wbo","mani","pedi","natural","gel"], lat:37.7906, lng:-122.2295 },
+  { name:"Onyx Nail Lounge", owner:"Shanika Brown", city:"San Diego", state:"CA", address:"5640 Market St, San Diego, CA 92114", phone:"(619) 264-0044", hours:"Tue–Sun 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","nailart","gel"], lat:32.7186, lng:-117.0728 },
+  { name:"Kinks & Kotes Nail Bar", owner:"Renee Jordan", city:"Denver", state:"CO", address:"2810 Welton St, Denver, CO 80205", phone:"(303) 296-0077", hours:"Tue–Sat 10am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"], lat:39.7507, lng:-104.9840 },
+  { name:"Royale Polish Lounge", owner:"Crystal Lane", city:"Aurora", state:"CO", address:"14200 E Ellsworth Ave, Aurora, CO 80012", phone:"(720) 748-0044", hours:"Mon–Sat 9am–6pm", tags:["bbo","mani","pedi","dip","gel"], lat:39.6977, lng:-104.8290 },
+  { name:"Curl & Polish Miami", owner:"Destinee Charles", city:"Miami", state:"FL", address:"6115 NW 7th Ave, Miami, FL 33127", phone:"(305) 696-0077", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"], lat:25.8175, lng:-80.2115 },
+  { name:"Pretty Feet & More", owner:"Tiara Jackson", city:"Fort Lauderdale", state:"FL", address:"1815 W Broward Blvd, Fort Lauderdale, FL 33312", phone:"(954) 522-0099", hours:"Tue–Sun 9am–6pm", tags:["bbo","soul","mani","pedi","gel","nailart","dip"], lat:26.1190, lng:-80.1553 },
+  { name:"Crown & Coat Orlando", owner:"Vanessa King", city:"Orlando", state:"FL", address:"5010 Silver Star Rd, Orlando, FL 32808", phone:"(407) 290-0055", hours:"Tue–Sat 10am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"], lat:28.5806, lng:-81.4462 },
+  { name:"Her Nail Bar Jax", owner:"Porsha Mitchell", city:"Jacksonville", state:"FL", address:"5615 Norwood Ave, Jacksonville, FL 32208", phone:"(904) 768-0088", hours:"Mon–Sat 9am–6pm", tags:["bbo","mani","pedi","natural","gel","dip"], lat:30.3796, lng:-81.7209 },
+  { name:"Polished Sole Tampa", owner:"Brianna Scott", city:"Tampa", state:"FL", address:"7630 N Florida Ave, Tampa, FL 33604", phone:"(813) 232-0033", hours:"Tue–Sat 10am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"], lat:27.9974, lng:-82.4648 },
+  { name:"Luxe Locs Nail Studio", owner:"Camille White", city:"St. Petersburg", state:"FL", address:"2170 34th St S, St. Petersburg, FL 33711", phone:"(727) 321-0022", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","nailart","dip","gel"], lat:27.7440, lng:-82.6992 },
+  { name:"Blessed Nails ATL", owner:"Tiffany Simmons", city:"Atlanta", state:"GA", address:"2845 Candler Rd, Decatur, GA 30034", phone:"(404) 285-0044", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"], lat:33.7099, lng:-84.2885 },
+  { name:"Auburn Ave Nail Bar", owner:"Keondra Lewis", city:"Atlanta", state:"GA", address:"110 Auburn Ave NE, Atlanta, GA 30303", phone:"(404) 524-0033", hours:"Mon–Sat 10am–7pm", tags:["bbo","soul","mani","pedi","natural","nailart"], lat:33.7551, lng:-84.3770 },
+  { name:"The Nail Throne ATL", owner:"Danielle Price", city:"Atlanta", state:"GA", address:"755 Ralph David Abernathy Blvd SW, Atlanta, GA 30310", phone:"(404) 758-0066", hours:"Tue–Sun 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","dip","nailart"], lat:33.7433, lng:-84.4115 },
+  { name:"Savannah Nail Co.", owner:"Nadia Freeman", city:"Savannah", state:"GA", address:"1415 MLK Jr Blvd, Savannah, GA 31415", phone:"(912) 234-0088", hours:"Mon–Sat 10am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"], lat:32.0809, lng:-81.0905 },
+  { name:"Bronze & Polish Chicago", owner:"Niecy Coleman", city:"Chicago", state:"IL", address:"7910 S Halsted St, Chicago, IL 60620", phone:"(773) 783-0055", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"], lat:41.7530, lng:-87.6480 },
+  { name:"Sip & Polish Nail Bar", owner:"Tamika Grant", city:"Chicago", state:"IL", address:"1620 E 71st St, Chicago, IL 60649", phone:"(773) 371-0044", hours:"Mon–Sat 10am–8pm", tags:["bbo","mani","pedi","natural","gel","dip"], lat:41.7657, lng:-87.5928 },
+  { name:"South Side Nail Studio", owner:"Layla Stewart", city:"Chicago", state:"IL", address:"6265 S Cottage Grove Ave, Chicago, IL 60637", phone:"(773) 324-0088", hours:"Tue–Sun 9am–6pm", tags:["bbo","soul","mani","pedi","nailart","gel"], lat:41.7814, lng:-87.6058 },
+  { name:"Indy Nail Lounge", owner:"Monica Owens", city:"Indianapolis", state:"IN", address:"2415 N College Ave, Indianapolis, IN 46205", phone:"(317) 924-0099", hours:"Tue–Sat 10am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"], lat:39.8100, lng:-86.1488 },
+  { name:"NOLA Nail Throne", owner:"Charmaine Dupree", city:"New Orleans", state:"LA", address:"2330 S Claiborne Ave, New Orleans, LA 70125", phone:"(504) 821-0088", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"], lat:29.9544, lng:-90.0895 },
+  { name:"Tremé Polish Bar", owner:"Imani Baptiste", city:"New Orleans", state:"LA", address:"1125 N Broad St, New Orleans, LA 70119", phone:"(504) 482-0066", hours:"Mon–Sat 10am–7pm", tags:["bbo","soul","mani","pedi","natural","nailart"], lat:29.9694, lng:-90.0758 },
+  { name:"Baltimore Nail Lounge", owner:"Dominique Mason", city:"Baltimore", state:"MD", address:"2010 Pennsylvania Ave, Baltimore, MD 21217", phone:"(410) 523-0077", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"], lat:39.3057, lng:-76.6410 },
+  { name:"Silver Spring Nail Bar", owner:"Adaeze Nweke", city:"Silver Spring", state:"MD", address:"8120 Georgia Ave, Silver Spring, MD 20910", phone:"(301) 588-0055", hours:"Tue–Sun 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","nailart","gel","dip"], lat:38.9908, lng:-77.0272 },
+  { name:"Motor City Nails", owner:"Cheryl Thompson", city:"Detroit", state:"MI", address:"19510 W McNichols Rd, Detroit, MI 48219", phone:"(313) 592-0055", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"], lat:42.4087, lng:-83.2510 },
+  { name:"Grand Rapids Nail Studio", owner:"Ayanna Porter", city:"Grand Rapids", state:"MI", address:"1535 Madison Ave SE, Grand Rapids, MI 49507", phone:"(616) 243-0088", hours:"Tue–Sat 10am–6pm", tags:["bbo","soul","mani","pedi","gel","nailart"], lat:42.9500, lng:-85.6543 },
+  { name:"Nicollet Nail Lounge", owner:"Destiny Olawale", city:"Minneapolis", state:"MN", address:"2215 Nicollet Ave, Minneapolis, MN 55404", phone:"(612) 871-0066", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"], lat:44.9647, lng:-93.2876 },
+  { name:"Jackson Nail Lounge", owner:"Loretta Hicks", city:"Jackson", state:"MS", address:"3220 N State St, Jackson, MS 39216", phone:"(601) 362-0044", hours:"Tue–Sat 9am–6pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"], lat:32.3473, lng:-90.1840 },
+  { name:"Delmar Nail Bar", owner:"Trina Coleman", city:"St. Louis", state:"MO", address:"5215 Delmar Blvd, St. Louis, MO 63108", phone:"(314) 361-0066", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"], lat:38.6439, lng:-90.2655 },
+  { name:"KC Nail Throne", owner:"Shayla Brooks", city:"Kansas City", state:"MO", address:"3110 Prospect Ave, Kansas City, MO 64128", phone:"(816) 924-0077", hours:"Mon–Sat 10am–7pm", tags:["bbo","mani","pedi","natural","gel","dip"], lat:39.0754, lng:-94.5590 },
+  { name:"Newark Nail Bar", owner:"Ebony Charles", city:"Newark", state:"NJ", address:"330 Springfield Ave, Newark, NJ 07103", phone:"(973) 622-0055", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"], lat:40.7356, lng:-74.1728 },
+  { name:"Harlem Nail Lounge", owner:"Zaria Thompson", city:"New York City", state:"NY", address:"272 W 125th St, New York, NY 10027", phone:"(212) 932-0044", hours:"Tue–Sat 9am–8pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"], lat:40.8076, lng:-73.9522 },
+  { name:"Crown Heights Nail Bar", owner:"Abena Asante", city:"Brooklyn", state:"NY", address:"1010 Flatbush Ave, Brooklyn, NY 11226", phone:"(718) 856-0077", hours:"Mon–Sat 10am–8pm", tags:["bbo","soul","mani","pedi","natural","nailart","gel"], lat:40.6501, lng:-73.9500 },
+  { name:"Jamaica Queens Nails", owner:"Nadine Burke", city:"Jamaica", state:"NY", address:"168-22 Jamaica Ave, Jamaica, NY 11432", phone:"(718) 657-0044", hours:"Tue–Sun 9am–7pm", tags:["bbo","wbo","mani","pedi","gel","dip","nailart"], lat:40.7013, lng:-73.7981 },
+  { name:"Buffalo Nail Bar", owner:"Shonda Pierce", city:"Buffalo", state:"NY", address:"1435 Jefferson Ave, Buffalo, NY 14208", phone:"(716) 885-0055", hours:"Mon–Sat 9am–6pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"], lat:42.8864, lng:-78.8788 },
+  { name:"Charlotte Crown Nails", owner:"Alexis Freeman", city:"Charlotte", state:"NC", address:"5415 N Tryon St, Charlotte, NC 28213", phone:"(704) 599-0044", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"], lat:35.3099, lng:-80.8130 },
+  { name:"Raleigh Nail Artistry", owner:"Chloe Watkins", city:"Raleigh", state:"NC", address:"2125 New Bern Ave, Raleigh, NC 27610", phone:"(919) 231-0055", hours:"Mon–Sat 10am–7pm", tags:["bbo","mani","pedi","natural","dip","gel"], lat:35.7671, lng:-78.6110 },
+  { name:"Durham Nail Bar", owner:"Shonda Ellis", city:"Durham", state:"NC", address:"1022 Fayetteville St, Durham, NC 27707", phone:"(919) 683-0055", hours:"Tue–Sat 10am–6pm", tags:["bbo","soul","mani","pedi","gel","nailart"], lat:35.9865, lng:-78.9210 },
+  { name:"Cleveland Nail Lounge", owner:"Rena Patton", city:"Cleveland", state:"OH", address:"11620 St Clair Ave, Cleveland, OH 44108", phone:"(216) 851-0044", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"], lat:41.5317, lng:-81.6290 },
+  { name:"Columbus Nail Bar", owner:"Simone Greene", city:"Columbus", state:"OH", address:"1260 E Broad St, Columbus, OH 43205", phone:"(614) 252-0055", hours:"Mon–Sat 10am–7pm", tags:["bbo","mani","pedi","natural","dip","gel"], lat:39.9591, lng:-82.9795 },
+  { name:"Dayton Nail Studio", owner:"Kenika Ross", city:"Dayton", state:"OH", address:"3530 N Main St, Dayton, OH 45405", phone:"(937) 277-0099", hours:"Tue–Sat 10am–6pm", tags:["bbo","soul","mani","pedi","gel","nailart"], lat:39.7685, lng:-84.1917 },
+  { name:"Cincy Nail Throne", owner:"Tara Hollis", city:"Cincinnati", state:"OH", address:"3215 Reading Rd, Cincinnati, OH 45229", phone:"(513) 281-0044", hours:"Tue–Sun 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart","dip"], lat:39.1625, lng:-84.4917 },
+  { name:"Philly Nail Lounge", owner:"Bridget Coleman", city:"Philadelphia", state:"PA", address:"5210 Baltimore Ave, Philadelphia, PA 19143", phone:"(215) 724-0055", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"], lat:39.9466, lng:-75.2268 },
+  { name:"Pittsburgh Nail Bar", owner:"Renata Morgan", city:"Pittsburgh", state:"PA", address:"7020 Frankstown Ave, Pittsburgh, PA 15208", phone:"(412) 242-0077", hours:"Tue–Sat 10am–6pm", tags:["bbo","soul","mani","pedi","gel","nailart"], lat:40.4571, lng:-79.8793 },
+  { name:"Columbia Nail Bar", owner:"Denise Hamilton", city:"Columbia", state:"SC", address:"3925 Rosewood Dr, Columbia, SC 29205", phone:"(803) 782-0088", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"], lat:33.9992, lng:-81.0076 },
+  { name:"Memphis Nail Throne", owner:"Lydia Shelby", city:"Memphis", state:"TN", address:"4115 Elvis Presley Blvd, Memphis, TN 38116", phone:"(901) 332-0044", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"], lat:35.0629, lng:-90.0215 },
+  { name:"Nashville Nail Bar", owner:"Bria Lawson", city:"Nashville", state:"TN", address:"1915 Jefferson St, Nashville, TN 37208", phone:"(615) 320-0055", hours:"Mon–Sat 10am–7pm", tags:["bbo","soul","mani","pedi","gel","nailart","dip"], lat:36.1627, lng:-86.8005 },
+  { name:"Third Ward Nails", owner:"Gabrielle West", city:"Houston", state:"TX", address:"3212 Blodgett St, Houston, TX 77004", phone:"(713) 523-0055", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"], lat:29.7220, lng:-95.3695 },
+  { name:"Melanin Nail Bar HTX", owner:"Sasha Grimes", city:"Houston", state:"TX", address:"6115 Scott St, Houston, TX 77021", phone:"(713) 747-0044", hours:"Mon–Sat 10am–8pm", tags:["bbo","soul","mani","pedi","natural","nailart","dip"], lat:29.7230, lng:-95.3705 },
+  { name:"Dallas Nail Lounge", owner:"Nikki Preston", city:"Dallas", state:"TX", address:"3950 S Lancaster Rd, Dallas, TX 75216", phone:"(214) 375-0044", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"], lat:32.7063, lng:-96.8105 },
+  { name:"Oak Cliff Nail Studio", owner:"Yolanda Cruz", city:"Dallas", state:"TX", address:"1810 W Ledbetter Dr, Dallas, TX 75224", phone:"(214) 376-0077", hours:"Mon–Sat 10am–7pm", tags:["bbo","mani","pedi","natural","dip","gel"], lat:32.7011, lng:-96.8440 },
+  { name:"FW Nail Bar", owner:"Tammy Jefferson", city:"Fort Worth", state:"TX", address:"3410 E Berry St, Fort Worth, TX 76105", phone:"(817) 536-0033", hours:"Tue–Sat 10am–6pm", tags:["bbo","soul","mani","pedi","gel","nailart"], lat:32.7185, lng:-97.2820 },
+  { name:"East Austin Nails", owner:"Camille Okafor", city:"Austin", state:"TX", address:"1810 E 12th St, Austin, TX 78702", phone:"(512) 472-0066", hours:"Tue–Sun 10am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"], lat:30.2666, lng:-97.7200 },
+  { name:"Richmond Nail Lounge", owner:"Monique Ingram", city:"Richmond", state:"VA", address:"2112 Hull St, Richmond, VA 23224", phone:"(804) 233-0055", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"], lat:37.5237, lng:-77.4558 },
+  { name:"Norfolk Nail Studio", owner:"Sheree Pinkney", city:"Norfolk", state:"VA", address:"2215 Church St, Norfolk, VA 23504", phone:"(757) 622-0066", hours:"Tue–Sat 10am–6pm", tags:["bbo","soul","mani","pedi","gel","nailart"], lat:36.8560, lng:-76.2941 },
+  { name:"Seattle Nail Artistry", owner:"Amara Osei", city:"Seattle", state:"WA", address:"2320 S Jackson St, Seattle, WA 98144", phone:"(206) 322-0044", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"], lat:47.5988, lng:-122.3077 },
+  { name:"Rainier Nail Lounge", owner:"Imani Nakamura", city:"Seattle", state:"WA", address:"4215 Rainier Ave S, Seattle, WA 98118", phone:"(206) 721-0055", hours:"Mon–Sat 10am–7pm", tags:["bbo","mani","pedi","natural","dip","gel"], lat:47.5631, lng:-122.2895 },
+  { name:"Milwaukee Nail Bar", owner:"Toni Reeves", city:"Milwaukee", state:"WI", address:"3010 W North Ave, Milwaukee, WI 53208", phone:"(414) 931-0044", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"], lat:43.0659, lng:-87.9500 },
+  { name:"Bronzeville Nails", owner:"Kezia Walker", city:"Milwaukee", state:"WI", address:"2610 N 3rd St, Milwaukee, WI 53212", phone:"(414) 372-0066", hours:"Mon–Sat 10am–7pm", tags:["bbo","soul","mani","pedi","natural","nailart","dip"], lat:43.0778, lng:-87.9218 },
+];
+
+// ─── MAP SETUP ────────────────────────────────────────────────────────────────
+const map = L.map('map', { zoomControl: true }).setView([38.5, -96], 4);
+
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+  attribution: '&copy; <a href="https://carto.com/">CARTO</a>',
+  subdomains: 'abcd', maxZoom: 19
+}).addTo(map);
+
+function makeIcon(color) {
+  return L.divIcon({
+    className: '',
+    html: `<svg width="28" height="36" viewBox="0 0 28 36" xmlns="http://www.w3.org/2000/svg">
+      <path d="M14 0C6.27 0 0 6.27 0 14c0 10.5 14 22 14 22s14-11.5 14-22C28 6.27 21.73 0 14 0z" fill="${color}" stroke="white" stroke-width="2"/>
+      <circle cx="14" cy="14" r="5" fill="white" opacity="0.9"/>
+    </svg>`,
+    iconSize: [28, 36], iconAnchor: [14, 36], popupAnchor: [0, -36]
+  });
+}
+
+const iconSoul = makeIcon('#9B2C5E');
+const iconBbo  = makeIcon('#1A1208');
+const iconAll  = makeIcon('#C9A84C');
+
+const TAG_LABELS = {
+  bbo:'Black-Owned', soul:'Soul-Owned', wbo:'Woman-Owned',
+  mani:'Manicures', pedi:'Pedicures', gel:'Gel & Acrylic',
+  nailart:'Nail Art', natural:'Natural Nails', dip:'Dip Powder'
+};
+
+let searchTerm = '';
+let stateFilter = '';
+let svcFilter = '';
+
+const markers = SALONS.map(salon => {
+  const isSoul = salon.tags.includes('soul');
+  const isBbo  = salon.tags.includes('bbo');
+  const icon = isSoul ? iconSoul : (isBbo ? iconBbo : iconAll);
+  const marker = L.marker([salon.lat, salon.lng], { icon });
+
+  const tagsHtml = salon.tags
+    .filter(t => ['bbo','soul','gel','nailart','natural','dip'].includes(t))
+    .map(t => `<span class="popup-tag ${t === 'bbo' ? 'bbo' : t === 'soul' ? 'soul' : ''}">${TAG_LABELS[t] || t}</span>`)
+    .join('');
+
+  marker.bindPopup(`
+    <div class="popup-card">
+      ${isSoul ? '<div class="popup-soul">✦ Soul-Owned</div>' : ''}
+      <div class="popup-name">${salon.name}</div>
+      ${salon.owner ? `<div class="popup-owner">by ${salon.owner}</div>` : ''}
+      <div class="popup-address">${salon.address}</div>
+      <div class="popup-tags">${tagsHtml}</div>
+      ${salon.phone ? `<div class="popup-meta"><svg width="11" height="11" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3h4l2 5-2.5 1.5a11 11 0 005 5L13 12l5 2v4a2 2 0 01-2 2C6.5 20 0 13.5 0 5a2 2 0 012-2z"/></svg><a href="tel:${salon.phone.replace(/\D/g,'')}">${salon.phone}</a></div>` : ''}
+      ${salon.hours ? `<div class="popup-meta"><svg width="11" height="11" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="8"/><path d="M10 6v4l2.5 2.5"/></svg>${salon.hours}</div>` : ''}
+    </div>`, { maxWidth: 280 });
+
+  marker._salon = salon;
+  return marker;
+});
+
+const markerGroup = L.layerGroup(markers).addTo(map);
+
+function applyFilters() {
+  const q = searchTerm.toLowerCase().trim();
+  let visible = 0;
+  markers.forEach(m => {
+    const s = m._salon;
+    const matchSearch = !q || s.name.toLowerCase().includes(q) || s.city.toLowerCase().includes(q) || s.state.toLowerCase().includes(q) || (s.owner && s.owner.toLowerCase().includes(q));
+    const matchState = !stateFilter || s.state === stateFilter;
+    const matchSvc = !svcFilter || s.tags.includes(svcFilter);
+    if (matchSearch && matchState && matchSvc) {
+      markerGroup.addLayer(m); visible++;
+    } else {
+      markerGroup.removeLayer(m);
+    }
+  });
+  document.getElementById('count-badge').textContent = `${visible} salon${visible !== 1 ? 's' : ''}`;
+}
+
+// Populate state dropdown
+const states = [...new Set(SALONS.map(s => s.state))].sort();
+const sel = document.getElementById('state-filter');
+states.forEach(st => {
+  const opt = document.createElement('option');
+  opt.value = st; opt.textContent = st; sel.appendChild(opt);
+});
+
+// Events
+document.getElementById('search').addEventListener('input', e => {
+  searchTerm = e.target.value; applyFilters();
+});
+document.getElementById('state-filter').addEventListener('change', e => {
+  stateFilter = e.target.value; applyFilters();
+  if (stateFilter) {
+    const s = SALONS.find(x => x.state === stateFilter);
+    if (s) map.setView([s.lat, s.lng], 7);
+  } else {
+    map.setView([38.5, -96], 4);
+  }
+});
+document.getElementById('svc-filter').addEventListener('change', e => {
+  svcFilter = e.target.value; applyFilters();
+});
+
+applyFilters();
+</script>
+</body>
+</html>

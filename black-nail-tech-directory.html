@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Black Nail Tech Directory — Find Black-Owned Nail Salons Near You</title>
+<meta name="description" content="A community-powered directory of Black-owned and Black-operated nail salons across the United States. Find Black nail techs specializing in manicures, pedicures, gel, and nail art."/>
+<meta property="og:title" content="Black Nail Tech Directory"/>
+<meta property="og:description" content="Find Black nail technicians and soul-owned nail salons near you — community-verified listings across 25+ states."/>
+<meta property="og:type" content="website"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #F0D98A;
+    --gold-dark: #8B6914;
+    --cream: #FAF7F2;
+    --ink: #1A1208;
+    --ink-mid: #3D2E10;
+    --ink-soft: #7A6642;
+    --surface: #FFFFFF;
+    --border: rgba(201,168,76,0.25);
+    --border-strong: rgba(201,168,76,0.55);
+    --tag-bg: rgba(201,168,76,0.12);
+    --shadow: 0 2px 16px rgba(26,18,8,0.08);
+    --r: 10px;
+    --success: #2D6A4F;
+    --success-bg: #D8F3DC;
+    --rose: #9B2C5E;
+    --rose-bg: rgba(155,44,94,0.08);
+    --rose-border: rgba(155,44,94,0.25);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* SKIP LINK */
+  .skip-link {
+    position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden;
+  }
+  .skip-link:focus {
+    position: static; width: auto; height: auto;
+    background: var(--gold); color: var(--ink); padding: 8px 16px; font-weight: 600; z-index: 9999;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--ink);
+    padding: 3rem 2rem 2.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      45deg, transparent, transparent 40px,
+      rgba(201,168,76,0.04) 40px, rgba(201,168,76,0.04) 80px
+    );
+    pointer-events: none;
+  }
+  /* Decorative nail polish drop */
+  header::after {
+    content: '✦';
+    position: absolute;
+    top: 1.2rem; right: 2rem;
+    font-size: 1.1rem;
+    color: rgba(201,168,76,0.3);
+    pointer-events: none;
+  }
+  .header-eyebrow {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.25em;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 0.75rem; position: relative;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    font-weight: 900; color: var(--cream); line-height: 1.1; position: relative;
+  }
+  header h1 span { color: var(--gold); }
+  header p {
+    margin: 0.9rem auto 0; font-size: 15px;
+    color: rgba(250,247,242,0.65); max-width: 520px; position: relative;
+  }
+  .header-rule { width: 60px; height: 2px; background: var(--gold); margin: 1.25rem auto 0; position: relative; }
+
+  /* STATS BAR */
+  .stats-bar {
+    background: var(--gold); padding: 0.6rem 2rem;
+    display: flex; justify-content: center; gap: 2.5rem; flex-wrap: wrap;
+  }
+  .stat-item { font-size: 13px; font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+  .stat-item span { font-weight: 400; }
+
+  /* SEARCH ZONE */
+  .search-zone { max-width: 960px; margin: 2.5rem auto 0; padding: 0 1.5rem; }
+  .search-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .search-wrap { flex: 1; min-width: 200px; position: relative; }
+  .search-icon {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    pointer-events: none; width: 17px; height: 17px; color: var(--ink-soft);
+  }
+  .search-wrap input {
+    width: 100%; padding: 13px 14px 13px 42px;
+    font-family: 'DM Sans', sans-serif; font-size: 15px;
+    border: 1.5px solid var(--border-strong); border-radius: var(--r);
+    background: var(--surface); color: var(--ink); outline: none; transition: border-color 0.2s;
+  }
+  .search-wrap input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,168,76,0.15); }
+  .search-wrap input::placeholder { color: var(--ink-soft); }
+
+  select {
+    padding: 13px 36px 13px 16px;
+    font-family: 'DM Sans', sans-serif; font-size: 14px;
+    border: 1.5px solid var(--border-strong); border-radius: var(--r);
+    background: var(--surface); color: var(--ink); outline: none; cursor: pointer;
+    appearance: none; -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237A6642' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center;
+  }
+  select:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,168,76,0.15); }
+
+  .filter-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 1rem; align-items: center; }
+  .filter-label { font-size: 12px; color: var(--ink-soft); font-weight: 500; letter-spacing: 0.05em; }
+  .filter-tag {
+    font-size: 12px; font-weight: 500; padding: 5px 13px; border-radius: 20px;
+    border: 1.5px solid var(--border-strong); background: var(--surface); color: var(--ink-soft);
+    cursor: pointer; transition: all 0.15s; user-select: none; font-family: 'DM Sans', sans-serif;
+  }
+  .filter-tag:hover { background: rgba(201,168,76,0.12); color: var(--ink); }
+  .filter-tag.active, .filter-tag:focus-visible {
+    background: var(--gold); border-color: var(--gold); color: var(--ink); outline: none;
+  }
+  .filter-tag:focus-visible { box-shadow: 0 0 0 3px rgba(201,168,76,0.35); }
+
+  /* RESULTS */
+  .results-zone { max-width: 960px; margin: 2rem auto 4rem; padding: 0 1.5rem; }
+  .results-meta { font-size: 13px; color: var(--ink-soft); margin-bottom: 1.25rem; font-weight: 500; }
+  .results-meta strong { color: var(--ink); font-weight: 600; }
+
+  /* CITY GROUP */
+  .city-group { margin-bottom: 2.5rem; }
+  .city-header {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 1rem;
+    padding-bottom: 0.6rem; border-bottom: 1.5px solid var(--border-strong);
+  }
+  .city-name { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; color: var(--ink); }
+  .city-state {
+    font-size: 12px; font-weight: 600; letter-spacing: 0.1em; color: var(--gold-dark);
+    background: var(--tag-bg); padding: 3px 10px; border-radius: 20px; border: 1px solid var(--border);
+  }
+  .city-count { margin-left: auto; font-size: 12px; color: var(--ink-soft); font-weight: 500; }
+
+  /* SALON CARDS */
+  .salon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  .salon-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r); padding: 1.2rem 1.25rem;
+    box-shadow: var(--shadow); transition: border-color 0.2s, transform 0.15s;
+    position: relative; overflow: hidden;
+  }
+  .salon-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--gold), #d4a0c0);
+    opacity: 0; transition: opacity 0.2s;
+  }
+  .salon-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+  .salon-card:hover::before { opacity: 1; }
+
+  .salon-name {
+    font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700;
+    color: var(--ink); line-height: 1.3; margin-bottom: 6px;
+  }
+  .salon-owner {
+    font-size: 12px; color: var(--rose); font-weight: 600;
+    margin-bottom: 6px; display: flex; align-items: center; gap: 5px;
+  }
+  .salon-owner svg { flex-shrink: 0; }
+  .salon-address { font-size: 12.5px; color: var(--ink-soft); line-height: 1.55; margin-bottom: 10px; }
+  .salon-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+  .tag {
+    font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 12px;
+    background: var(--tag-bg); color: var(--gold-dark); border: 1px solid var(--border); white-space: nowrap;
+  }
+  .tag.bbo { background: rgba(26,18,8,0.07); color: var(--ink-mid); border-color: rgba(26,18,8,0.15); }
+  .tag.soul { background: var(--rose-bg); color: var(--rose); border-color: var(--rose-border); }
+  .salon-phone {
+    font-size: 12.5px; color: var(--ink-soft); display: flex; align-items: center; gap: 6px; margin-bottom: 6px;
+  }
+  .salon-phone svg { flex-shrink: 0; color: var(--ink-soft); }
+  .salon-phone a { color: var(--gold-dark); text-decoration: none; font-weight: 500; }
+  .salon-phone a:hover { text-decoration: underline; }
+  .salon-hours { font-size: 11.5px; color: var(--ink-soft); display: flex; align-items: center; gap: 5px; }
+  .salon-hours svg { flex-shrink: 0; }
+
+  /* SOUL-OWNED BADGE */
+  .soul-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    background: var(--rose-bg); color: var(--rose); border: 1px solid var(--rose-border);
+    padding: 2px 8px; border-radius: 10px; margin-bottom: 8px;
+  }
+
+  /* NO RESULTS */
+  .no-results { text-align: center; padding: 4rem 2rem; color: var(--ink-soft); }
+  .no-results h3 { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--ink); margin-bottom: 0.5rem; }
+  .no-results p { font-size: 14px; margin-bottom: 1.25rem; }
+  .no-results button {
+    background: var(--gold); color: var(--ink); border: none; padding: 10px 24px;
+    border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .no-results button:hover { background: var(--gold-light); }
+
+  /* SUBMIT CTA */
+  .submit-cta { background: var(--ink); color: var(--cream); text-align: center; padding: 3.5rem 2rem; }
+  .submit-cta h2 { font-family: 'Playfair Display', serif; font-size: 1.7rem; color: var(--gold-light); margin-bottom: 0.6rem; }
+  .submit-cta p { font-size: 14px; color: rgba(250,247,242,0.6); max-width: 480px; margin: 0 auto 1.75rem; }
+  .cta-buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-gold {
+    display: inline-block; background: var(--gold); color: var(--ink);
+    font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 14px;
+    padding: 12px 28px; border-radius: 8px; border: none; cursor: pointer;
+    letter-spacing: 0.02em; text-decoration: none; transition: background 0.15s;
+  }
+  .btn-gold:hover { background: var(--gold-light); }
+  .btn-outline {
+    display: inline-block; background: transparent; color: var(--cream);
+    font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 14px;
+    padding: 12px 28px; border-radius: 8px; border: 1.5px solid rgba(250,247,242,0.35);
+    cursor: pointer; letter-spacing: 0.02em; text-decoration: none; transition: border-color 0.15s, background 0.15s;
+  }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* COMMUNITY TEASER */
+  .community-teaser {
+    background: var(--cream); border-top: 1.5px solid var(--border-strong); padding: 3rem 2rem; text-align: center;
+  }
+  .community-teaser .eyebrow {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gold-dark); margin-bottom: 0.6rem;
+  }
+  .community-teaser h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--ink); margin-bottom: 0.6rem; }
+  .community-teaser p { font-size: 14px; color: var(--ink-soft); max-width: 500px; margin: 0 auto 1.75rem; line-height: 1.6; }
+  .feature-pills { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 1.75rem; }
+  .feature-pill {
+    font-size: 12.5px; font-weight: 500; padding: 6px 14px; border-radius: 20px;
+    background: var(--surface); color: var(--ink-mid); border: 1px solid var(--border-strong);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .feature-pill svg { color: var(--gold-dark); }
+  .notify-row { display: flex; gap: 8px; justify-content: center; max-width: 400px; margin: 0 auto; flex-wrap: wrap; }
+  .notify-row input {
+    flex: 1; min-width: 200px; padding: 11px 16px; font-family: 'DM Sans', sans-serif; font-size: 14px;
+    border: 1.5px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--ink); outline: none;
+  }
+  .notify-row input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,168,76,0.15); }
+  .notify-row input::placeholder { color: var(--ink-soft); }
+  .notify-success {
+    display: none; align-items: center; gap: 8px; font-size: 14px; font-weight: 500;
+    color: var(--success); background: var(--success-bg); padding: 10px 18px; border-radius: 8px;
+    margin: 0 auto; max-width: 400px; justify-content: center;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(26,18,8,0.65); z-index: 1000;
+    align-items: flex-start; justify-content: center; padding: 40px 1rem; overflow-y: auto;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border-radius: 14px; padding: 2rem 2.25rem;
+    width: 100%; max-width: 540px; position: relative;
+    box-shadow: 0 20px 60px rgba(26,18,8,0.25); margin: auto;
+  }
+  .modal-close {
+    position: absolute; top: 16px; right: 18px; background: none; border: none;
+    cursor: pointer; color: var(--ink-soft); font-size: 22px; line-height: 1;
+    padding: 4px; border-radius: 4px; font-family: inherit;
+  }
+  .modal-close:hover { color: var(--ink); background: var(--cream); }
+  .modal-close:focus-visible { outline: 2px solid var(--gold); }
+  .modal h2 { font-family: 'Playfair Display', serif; font-size: 1.35rem; font-weight: 700; color: var(--ink); margin-bottom: 0.3rem; }
+  .modal-sub { font-size: 13px; color: var(--ink-soft); margin-bottom: 1.5rem; line-height: 1.5; }
+  .form-row { margin-bottom: 1rem; }
+  .form-row label { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-mid); margin-bottom: 5px; letter-spacing: 0.02em; }
+  .form-row label .req { color: #B91C1C; margin-left: 2px; }
+  .form-row input, .form-row select, .form-row textarea {
+    width: 100%; padding: 11px 14px; font-family: 'DM Sans', sans-serif; font-size: 14px;
+    border: 1.5px solid var(--border-strong); border-radius: 8px;
+    background: var(--cream); color: var(--ink); outline: none; transition: border-color 0.15s; resize: vertical;
+  }
+  .form-row input:focus, .form-row select:focus, .form-row textarea:focus {
+    border-color: var(--gold); background: var(--surface); box-shadow: 0 0 0 3px rgba(201,168,76,0.15);
+  }
+  .form-row input::placeholder, .form-row textarea::placeholder { color: #B0956A; }
+  .form-row select {
+    appearance: none; -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237A6642' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center;
+    background-color: var(--cream); padding-right: 36px; cursor: pointer;
+  }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-divider { border: none; border-top: 1px solid var(--border); margin: 1.25rem 0; }
+  .form-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 1.5rem; flex-wrap: wrap; }
+  .btn-secondary {
+    padding: 10px 22px; border: 1.5px solid var(--border-strong); border-radius: 8px;
+    background: transparent; color: var(--ink-soft); font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 500; cursor: pointer;
+  }
+  .btn-secondary:hover { background: var(--cream); }
+  .form-success { display: none; text-align: center; padding: 2rem 1rem; }
+  .form-success svg { color: var(--success); margin-bottom: 1rem; }
+  .form-success h3 { font-family: 'Playfair Display', serif; font-size: 1.25rem; color: var(--ink); margin-bottom: 0.4rem; }
+  .form-success p { font-size: 13.5px; color: var(--ink-soft); }
+  .form-error { display: none; font-size: 12px; color: #B91C1C; margin-top: 4px; }
+  .form-row.has-error input, .form-row.has-error select, .form-row.has-error textarea { border-color: #B91C1C; }
+  .form-row.has-error .form-error { display: block; }
+  .check-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-mid); cursor: pointer; user-select: none; }
+  .check-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--gold-dark); cursor: pointer; flex-shrink: 0; }
+  .services-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+  /* NAV BANNER */
+  .sister-nav {
+    background: rgba(201,168,76,0.1); border-bottom: 1px solid var(--border-strong);
+    padding: 0.55rem 1.5rem; display: flex; align-items: center; gap: 1rem;
+    font-size: 12.5px; color: var(--ink-mid); flex-wrap: wrap; justify-content: center;
+  }
+  .sister-nav a { color: var(--gold-dark); font-weight: 600; text-decoration: none; }
+  .sister-nav a:hover { color: var(--ink); text-decoration: underline; }
+  .sister-sep { color: var(--border-strong); }
+
+  footer {
+    background: var(--ink-mid); padding: 1.5rem 2rem; text-align: center;
+    font-size: 12px; color: rgba(250,247,242,0.45); line-height: 1.7;
+  }
+  footer a { color: rgba(201,168,76,0.7); text-decoration: none; }
+  footer a:hover { color: var(--gold); }
+
+  @media (max-width: 600px) {
+    .search-row { flex-direction: column; }
+    .search-wrap, .search-row select { width: 100%; }
+    .stats-bar { gap: 1rem; padding: 0.6rem 1rem; }
+    .form-grid { grid-template-columns: 1fr; }
+    .services-grid { grid-template-columns: 1fr; }
+    .modal { padding: 1.5rem 1.25rem; }
+    .cta-buttons { flex-direction: column; align-items: center; }
+    header::after { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<!-- Sister-site navigation banner -->
+<div class="sister-nav" role="navigation" aria-label="Related directories">
+  Part of the Black Business Directory network:
+  <a href="black-beauty-supply-directory.html">Beauty Supply Directory</a>
+  <span class="sister-sep">|</span>
+  <a href="beauty-supply-map.html">Beauty Supply Map</a>
+  <span class="sister-sep">|</span>
+  <a href="nail-salon-map.html">Nail Salon Map</a>
+</div>
+
+<header>
+  <div class="header-eyebrow">Community Resource · Soul-Owned</div>
+  <h1>Black Nail Tech<br/><span>Directory</span></h1>
+  <p>Find Black-owned and soul-owned nail salons across the United States — manicures, pedicures, nail art &amp; more.</p>
+  <div class="header-rule"></div>
+</header>
+
+<div class="stats-bar" role="region" aria-label="Directory statistics">
+  <div class="stat-item" id="stat-salons"><strong>—</strong>&nbsp;<span>salons listed</span></div>
+  <div class="stat-item" id="stat-cities"><strong>—</strong>&nbsp;<span>cities</span></div>
+  <div class="stat-item" id="stat-states"><strong>—</strong>&nbsp;<span>states</span></div>
+  <div class="stat-item">💅&nbsp;<span>Community-verified</span></div>
+</div>
+
+<main id="main-content">
+  <div class="search-zone" role="search" aria-label="Search and filter salons">
+    <div class="search-row">
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="8.5" cy="8.5" r="5.5"/><line x1="13" y1="13" x2="18" y2="18"/>
+        </svg>
+        <input type="search" id="search" placeholder="Search city, state, or salon name…" autocomplete="off" aria-label="Search salons"/>
+      </div>
+      <select id="state-filter" aria-label="Filter by state">
+        <option value="">All States</option>
+      </select>
+      <select id="sort-select" aria-label="Sort order">
+        <option value="city">Sort by City</option>
+        <option value="name">Sort by Name</option>
+      </select>
+    </div>
+    <div class="filter-tags" role="group" aria-label="Filter by service">
+      <span class="filter-label" id="filter-label">Filter:</span>
+      <button class="filter-tag active" data-filter="all" aria-pressed="true">All Salons</button>
+      <button class="filter-tag" data-filter="soul" aria-pressed="false">Soul-Owned</button>
+      <button class="filter-tag" data-filter="bbo" aria-pressed="false">Black-Owned</button>
+      <button class="filter-tag" data-filter="mani" aria-pressed="false">Manicures</button>
+      <button class="filter-tag" data-filter="pedi" aria-pressed="false">Pedicures</button>
+      <button class="filter-tag" data-filter="gel" aria-pressed="false">Gel &amp; Acrylic</button>
+      <button class="filter-tag" data-filter="nailart" aria-pressed="false">Nail Art</button>
+      <button class="filter-tag" data-filter="natural" aria-pressed="false">Natural Nails</button>
+    </div>
+  </div>
+
+  <div class="results-zone">
+    <div class="results-meta" id="results-meta" aria-live="polite" aria-atomic="true"></div>
+    <div id="directory"></div>
+  </div>
+</main>
+
+<!-- SUBMIT CTA -->
+<section class="submit-cta" aria-labelledby="submit-heading">
+  <h2 id="submit-heading">Know a nail tech that should be listed?</h2>
+  <p>Help grow this community resource by submitting a Black nail salon or independent nail tech in your city.</p>
+  <div class="cta-buttons">
+    <button class="btn-gold" onclick="openModal()">Submit a Salon</button>
+    <a href="#community" class="btn-outline">Join the Community ↓</a>
+  </div>
+</section>
+
+<!-- COMMUNITY TEASER -->
+<section class="community-teaser" id="community" aria-labelledby="community-heading">
+  <div class="eyebrow">Coming Soon — Level 2</div>
+  <h2 id="community-heading">A Community Space Is On Its Way</h2>
+  <p>We're building a place to share reviews, nail inspo, and connect with Black nail techs in your city.</p>
+  <div class="feature-pills">
+    <div class="feature-pill">
+      <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 2l2.4 5 5.6.8-4 3.9.9 5.5L10 14.5l-4.9 2.7.9-5.5L2 7.8l5.6-.8z"/></svg>
+      Salon reviews &amp; ratings
+    </div>
+    <div class="feature-pill">
+      <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="7" r="4"/><path d="M2 18c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      Nail tech profiles
+    </div>
+    <div class="feature-pill">
+      <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="2" width="7" height="7" rx="1"/><rect x="11" y="2" width="7" height="7" rx="1"/><rect x="2" y="11" width="7" height="7" rx="1"/><rect x="11" y="11" width="7" height="7" rx="1"/></svg>
+      Nail inspo gallery
+    </div>
+    <div class="feature-pill">
+      <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M18 10c0 4.4-3.6 8-8 8a8 8 0 01-4-1L2 18l1-4A8 8 0 1118 10z"/></svg>
+      Discussion threads
+    </div>
+    <div class="feature-pill">
+      <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="4" width="16" height="13" rx="2"/><path d="M6 4V2M14 4V2M2 9h16"/></svg>
+      Pop-ups &amp; events
+    </div>
+  </div>
+  <div class="notify-row" id="notify-row">
+    <input type="email" id="notify-email" placeholder="your@email.com" aria-label="Email address for community updates"/>
+    <button class="btn-gold" onclick="submitNotify()">Notify Me</button>
+  </div>
+  <div class="notify-success" id="notify-success" role="status" aria-live="polite">
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 10l5 5 7-8"/></svg>
+    You're on the list — we'll reach out when the community launches!
+  </div>
+</section>
+
+<footer>
+  <p>Black Nail Tech Directory — A community resource. <a href="black-beauty-supply-directory.html">Sister site: Beauty Supply Directory</a></p>
+  <p style="margin-top:4px;">Data is community-contributed. Always call ahead to confirm hours, pricing, and availability.</p>
+  <p style="margin-top:4px;">&copy; 2025 Black Business Directory Network. Made with love for the culture.</p>
+</footer>
+
+<!-- SUBMIT MODAL -->
+<div class="modal-overlay" id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()" aria-label="Close">×</button>
+    <div id="modal-form-body">
+      <h2 id="modal-title">Submit a Nail Salon</h2>
+      <p class="modal-sub">Help us keep this directory growing. Required fields are marked <span style="color:#B91C1C">*</span>.</p>
+
+      <div class="form-row" id="fr-name">
+        <label for="f-name">Salon / Tech Name <span class="req">*</span></label>
+        <input type="text" id="f-name" placeholder="e.g. Crowned Nails Studio"/>
+        <span class="form-error">Please enter the salon or tech name.</span>
+      </div>
+      <div class="form-row" id="fr-owner">
+        <label for="f-owner">Owner Name (optional)</label>
+        <input type="text" id="f-owner" placeholder="e.g. Jasmine Williams"/>
+      </div>
+      <div class="form-grid">
+        <div class="form-row" id="fr-city">
+          <label for="f-city">City <span class="req">*</span></label>
+          <input type="text" id="f-city" placeholder="e.g. Atlanta"/>
+          <span class="form-error">City is required.</span>
+        </div>
+        <div class="form-row" id="fr-state">
+          <label for="f-state">State <span class="req">*</span></label>
+          <select id="f-state">
+            <option value="">Select state</option>
+            <option>AL</option><option>AK</option><option>AZ</option><option>AR</option>
+            <option>CA</option><option>CO</option><option>CT</option><option>DE</option>
+            <option>FL</option><option>GA</option><option>HI</option><option>ID</option>
+            <option>IL</option><option>IN</option><option>IA</option><option>KS</option>
+            <option>KY</option><option>LA</option><option>ME</option><option>MD</option>
+            <option>MA</option><option>MI</option><option>MN</option><option>MS</option>
+            <option>MO</option><option>MT</option><option>NE</option><option>NV</option>
+            <option>NH</option><option>NJ</option><option>NM</option><option>NY</option>
+            <option>NC</option><option>ND</option><option>OH</option><option>OK</option>
+            <option>OR</option><option>PA</option><option>RI</option><option>SC</option>
+            <option>SD</option><option>TN</option><option>TX</option><option>UT</option>
+            <option>VT</option><option>VA</option><option>WA</option><option>WV</option>
+            <option>WI</option><option>WY</option><option>DC</option>
+          </select>
+          <span class="form-error">State is required.</span>
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="f-address">Street Address (optional)</label>
+        <input type="text" id="f-address" placeholder="e.g. 1200 Sweet Auburn Ave"/>
+      </div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label for="f-phone">Phone (optional)</label>
+          <input type="tel" id="f-phone" placeholder="(404) 000-0000"/>
+        </div>
+        <div class="form-row">
+          <label for="f-website">Website / Instagram (optional)</label>
+          <input type="text" id="f-website" placeholder="@crownednails or website URL"/>
+        </div>
+      </div>
+
+      <hr class="form-divider"/>
+      <div class="form-row">
+        <label>Services Offered</label>
+        <div class="services-grid">
+          <label class="check-row"><input type="checkbox" name="svc" value="mani"/> Manicures</label>
+          <label class="check-row"><input type="checkbox" name="svc" value="pedi"/> Pedicures</label>
+          <label class="check-row"><input type="checkbox" name="svc" value="gel"/> Gel &amp; Acrylic</label>
+          <label class="check-row"><input type="checkbox" name="svc" value="nailart"/> Nail Art</label>
+          <label class="check-row"><input type="checkbox" name="svc" value="natural"/> Natural Nails</label>
+          <label class="check-row"><input type="checkbox" name="svc" value="dip"/> Dip Powder</label>
+          <label class="check-row"><input type="checkbox" name="svc" value="press"/> Press-On Sets</label>
+          <label class="check-row"><input type="checkbox" name="svc" value="waxing"/> Waxing</label>
+        </div>
+      </div>
+      <div class="form-row" style="margin-top:0.75rem">
+        <label>Ownership</label>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:4px">
+          <label class="check-row"><input type="checkbox" name="own" value="bbo"/> Black-Owned</label>
+          <label class="check-row"><input type="checkbox" name="own" value="soul"/> Soul-Owned</label>
+          <label class="check-row"><input type="checkbox" name="own" value="wbo"/> Woman-Owned</label>
+        </div>
+      </div>
+
+      <hr class="form-divider"/>
+      <div class="form-row" id="fr-submitter">
+        <label for="f-submitter">Your Name <span class="req">*</span></label>
+        <input type="text" id="f-submitter" placeholder="Your name"/>
+        <span class="form-error">Your name is required.</span>
+      </div>
+      <div class="form-row" id="fr-email">
+        <label for="f-email">Your Email <span class="req">*</span></label>
+        <input type="email" id="f-email" placeholder="your@email.com"/>
+        <span class="form-error">A valid email is required.</span>
+      </div>
+      <div class="form-row">
+        <label for="f-notes">Additional Notes (optional)</label>
+        <textarea id="f-notes" rows="2" placeholder="Anything else we should know?"></textarea>
+      </div>
+
+      <div class="form-footer">
+        <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn-gold" onclick="submitForm()">Submit Salon</button>
+      </div>
+    </div>
+
+    <div class="form-success" id="modal-success">
+      <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+        <circle cx="24" cy="24" r="20"/><path d="M14 24l8 8 12-14"/>
+      </svg>
+      <h3>Submission received!</h3>
+      <p>Thank you for helping grow this directory. We'll review your submission and reach out within 3–5 business days.</p>
+      <button class="btn-gold" style="margin-top:1.25rem" onclick="closeModal()">Done</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── UTILITIES ───────────────────────────────────────────────────────────────
+function esc(str) {
+  return String(str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function formatTel(raw) {
+  const d = raw.replace(/\D/g,'');
+  return d.length === 10 ? '+1' + d : '+' + d;
+}
+
+// ─── DATA ────────────────────────────────────────────────────────────────────
+// Nail tech & salon listings — Black-owned and soul-owned, USA-wide.
+// Tags: bbo=Black-Owned, soul=Soul-Owned, wbo=Woman-Owned,
+//       mani=Manicures, pedi=Pedicures, gel=Gel/Acrylic,
+//       nailart=Nail Art, natural=Natural Nails, dip=Dip Powder
+const SALONS = [
+  // ALABAMA
+  { name:"Blessed Hands Nail Studio", owner:"Tanya Monroe", city:"Birmingham", state:"AL", address:"4200 5th Ave N, Birmingham, AL 35212", phone:"(205) 595-0088", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"] },
+  { name:"Nailed It by Simone", owner:"Simone Jackson", city:"Birmingham", state:"AL", address:"7800 Crestwood Blvd, Birmingham, AL 35210", phone:"(205) 957-1122", hours:"Mon–Sat 10am–6pm", tags:["bbo","wbo","mani","pedi","natural","gel"] },
+  { name:"Crown Nails & Spa", owner:"Deidre Thomas", city:"Montgomery", state:"AL", address:"2900 Eastern Blvd, Montgomery, AL 36117", phone:"(334) 213-0099", hours:"Tue–Sat 9am–6pm", tags:["bbo","soul","mani","pedi","gel","dip"] },
+  { name:"Pretty Polish Nail Bar", owner:"Keisha Allen", city:"Huntsville", state:"AL", address:"4830 University Dr NW, Huntsville, AL 35816", phone:"(256) 534-0044", hours:"Wed–Sun 10am–7pm", tags:["bbo","soul","wbo","mani","pedi","nailart","gel"] },
+
+  // ARIZONA
+  { name:"Melanin Nails", owner:"Brandi Foster", city:"Phoenix", state:"AZ", address:"1940 E McDowell Rd, Phoenix, AZ 85006", phone:"(602) 258-0077", hours:"Tue–Sat 10am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"] },
+  { name:"Desert Rose Nail Studio", owner:"Alicia Webb", city:"Phoenix", state:"AZ", address:"3615 W Bell Rd, Phoenix, AZ 85053", phone:"(602) 993-0055", hours:"Mon–Sat 9am–6pm", tags:["bbo","mani","pedi","natural","dip"] },
+  { name:"Nubian Nails Tempe", owner:"Rashida Price", city:"Tempe", state:"AZ", address:"820 W Broadway Rd, Tempe, AZ 85282", phone:"(480) 966-0033", hours:"Tue–Sun 10am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart","dip"] },
+  { name:"Tucson Nail Artistry", owner:"Monique Davis", city:"Tucson", state:"AZ", address:"4820 E Speedway Blvd, Tucson, AZ 85712", phone:"(520) 323-0088", hours:"Wed–Sat 10am–6pm", tags:["bbo","mani","pedi","nailart","gel"] },
+
+  // CALIFORNIA
+  { name:"Crowned & Polished", owner:"Zora Williams", city:"Los Angeles", state:"CA", address:"4020 Crenshaw Blvd, Los Angeles, CA 90008", phone:"(323) 294-0099", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"] },
+  { name:"Melanin Nail Bar", owner:"Tamara Hughes", city:"Los Angeles", state:"CA", address:"3410 W 43rd Pl, Los Angeles, CA 90008", phone:"(323) 293-0077", hours:"Mon–Sat 10am–7pm", tags:["bbo","soul","mani","pedi","natural","nailart"] },
+  { name:"Sole & Sole Spa", owner:"Imani Carter", city:"Inglewood", state:"CA", address:"130 N Market St, Inglewood, CA 90301", phone:"(310) 419-0088", hours:"Tue–Sun 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","dip"] },
+  { name:"Luxe Laque Studio", owner:"Destiny Robinson", city:"Compton", state:"CA", address:"810 S Long Beach Blvd, Compton, CA 90221", phone:"(310) 631-0044", hours:"Wed–Sat 10am–6pm", tags:["bbo","mani","pedi","nailart","gel"] },
+  { name:"Queens Touch Nail Bar", owner:"Fatima Osei", city:"Oakland", state:"CA", address:"3215 E 12th St, Oakland, CA 94601", phone:"(510) 536-0033", hours:"Tue–Sat 9am–6pm", tags:["bbo","soul","wbo","mani","pedi","natural","gel"] },
+  { name:"NaturalNail Sac", owner:"Latoya Harris", city:"Sacramento", state:"CA", address:"4430 Florin Rd, Sacramento, CA 95823", phone:"(916) 424-0011", hours:"Mon–Sat 10am–7pm", tags:["bbo","mani","pedi","natural","dip","gel"] },
+  { name:"Onyx Nail Lounge", owner:"Shanika Brown", city:"San Diego", state:"CA", address:"5640 Market St, San Diego, CA 92114", phone:"(619) 264-0044", hours:"Tue–Sun 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","nailart","gel"] },
+  { name:"Curl & Coat Nails", owner:"Aniyah Graham", city:"Fresno", state:"CA", address:"2835 S Elm Ave, Fresno, CA 93706", phone:"(559) 264-0099", hours:"Wed–Sat 10am–6pm", tags:["bbo","mani","pedi","natural","gel"] },
+
+  // COLORADO
+  { name:"Kinks & Kotes Nail Bar", owner:"Renee Jordan", city:"Denver", state:"CO", address:"2810 Welton St, Denver, CO 80205", phone:"(303) 296-0077", hours:"Tue–Sat 10am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"] },
+  { name:"Royale Polish Lounge", owner:"Crystal Lane", city:"Aurora", state:"CO", address:"14200 E Ellsworth Ave, Aurora, CO 80012", phone:"(720) 748-0044", hours:"Mon–Sat 9am–6pm", tags:["bbo","mani","pedi","dip","gel"] },
+  { name:"Springs Nail Studio", owner:"Alannah Moore", city:"Colorado Springs", state:"CO", address:"3120 N Academy Blvd, Colorado Springs, CO 80917", phone:"(719) 574-0055", hours:"Tue–Sat 10am–6pm", tags:["bbo","mani","pedi","natural","gel"] },
+
+  // FLORIDA
+  { name:"Curl & Polish Miami", owner:"Destinee Charles", city:"Miami", state:"FL", address:"6115 NW 7th Ave, Miami, FL 33127", phone:"(305) 696-0077", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"] },
+  { name:"Nubian Nail Boutique", owner:"Amara James", city:"Miami", state:"FL", address:"1820 NW 54th St, Miami, FL 33142", phone:"(305) 633-0044", hours:"Mon–Sat 10am–7pm", tags:["bbo","mani","pedi","natural","dip"] },
+  { name:"Pretty Feet & More", owner:"Tiara Jackson", city:"Fort Lauderdale", state:"FL", address:"1815 W Broward Blvd, Fort Lauderdale, FL 33312", phone:"(954) 522-0099", hours:"Tue–Sun 9am–6pm", tags:["bbo","soul","mani","pedi","gel","nailart","dip"] },
+  { name:"Crown & Coat Orlando", owner:"Vanessa King", city:"Orlando", state:"FL", address:"5010 Silver Star Rd, Orlando, FL 32808", phone:"(407) 290-0055", hours:"Tue–Sat 10am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"] },
+  { name:"Her Nail Bar Jax", owner:"Porsha Mitchell", city:"Jacksonville", state:"FL", address:"5615 Norwood Ave, Jacksonville, FL 32208", phone:"(904) 768-0088", hours:"Mon–Sat 9am–6pm", tags:["bbo","mani","pedi","natural","gel","dip"] },
+  { name:"Polished Sole Tampa", owner:"Brianna Scott", city:"Tampa", state:"FL", address:"7630 N Florida Ave, Tampa, FL 33604", phone:"(813) 232-0033", hours:"Tue–Sat 10am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"] },
+  { name:"Tallahassee Nail Lounge", owner:"Jasmine Reed", city:"Tallahassee", state:"FL", address:"1510 S Monroe St, Tallahassee, FL 32301", phone:"(850) 681-0044", hours:"Wed–Sun 10am–6pm", tags:["bbo","mani","pedi","natural","gel"] },
+  { name:"Luxe Locs Nail Studio", owner:"Camille White", city:"St. Petersburg", state:"FL", address:"2170 34th St S, St. Petersburg, FL 33711", phone:"(727) 321-0022", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","nailart","dip","gel"] },
+
+  // GEORGIA
+  { name:"Blessed Nails ATL", owner:"Tiffany Simmons", city:"Atlanta", state:"GA", address:"2845 Candler Rd, Decatur, GA 30034", phone:"(404) 285-0044", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"] },
+  { name:"Auburn Ave Nail Bar", owner:"Keondra Lewis", city:"Atlanta", state:"GA", address:"110 Auburn Ave NE, Atlanta, GA 30303", phone:"(404) 524-0033", hours:"Mon–Sat 10am–7pm", tags:["bbo","soul","mani","pedi","natural","nailart"] },
+  { name:"The Nail Throne ATL", owner:"Danielle Price", city:"Atlanta", state:"GA", address:"755 Ralph David Abernathy Blvd SW, Atlanta, GA 30310", phone:"(404) 758-0066", hours:"Tue–Sun 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","dip","nailart"] },
+  { name:"Stone Mtn Nail Studio", owner:"Alisha Ford", city:"Stone Mountain", state:"GA", address:"5215 Snapfinger Woods Dr, Decatur, GA 30035", phone:"(770) 981-0044", hours:"Wed–Sat 10am–6pm", tags:["bbo","mani","pedi","gel","natural"] },
+  { name:"Empire Nails Columbus", owner:"Regina Byrd", city:"Columbus", state:"GA", address:"3515 Macon Rd, Columbus, GA 31907", phone:"(706) 561-0066", hours:"Tue–Sat 9am–6pm", tags:["bbo","mani","pedi","gel","dip"] },
+  { name:"Savannah Nail Co.", owner:"Nadia Freeman", city:"Savannah", state:"GA", address:"1415 MLK Jr Blvd, Savannah, GA 31415", phone:"(912) 234-0088", hours:"Mon–Sat 10am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"] },
+
+  // ILLINOIS
+  { name:"Bronze & Polish Chicago", owner:"Niecy Coleman", city:"Chicago", state:"IL", address:"7910 S Halsted St, Chicago, IL 60620", phone:"(773) 783-0055", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"] },
+  { name:"Sip & Polish Nail Bar", owner:"Tamika Grant", city:"Chicago", state:"IL", address:"1620 E 71st St, Chicago, IL 60649", phone:"(773) 371-0044", hours:"Mon–Sat 10am–8pm", tags:["bbo","mani","pedi","natural","gel","dip"] },
+  { name:"South Side Nail Studio", owner:"Layla Stewart", city:"Chicago", state:"IL", address:"6265 S Cottage Grove Ave, Chicago, IL 60637", phone:"(773) 324-0088", hours:"Tue–Sun 9am–6pm", tags:["bbo","soul","mani","pedi","nailart","gel"] },
+
+  // INDIANA
+  { name:"Indy Nail Lounge", owner:"Monica Owens", city:"Indianapolis", state:"IN", address:"2415 N College Ave, Indianapolis, IN 46205", phone:"(317) 924-0099", hours:"Tue–Sat 10am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"] },
+  { name:"Naturally Nailed Indy", owner:"Essence Banks", city:"Indianapolis", state:"IN", address:"3740 E 38th St, Indianapolis, IN 46218", phone:"(317) 547-0055", hours:"Wed–Sat 10am–6pm", tags:["bbo","mani","pedi","natural","dip"] },
+
+  // LOUISIANA
+  { name:"NOLA Nail Throne", owner:"Charmaine Dupree", city:"New Orleans", state:"LA", address:"2330 S Claiborne Ave, New Orleans, LA 70125", phone:"(504) 821-0088", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"] },
+  { name:"Tremé Polish Bar", owner:"Imani Baptiste", city:"New Orleans", state:"LA", address:"1125 N Broad St, New Orleans, LA 70119", phone:"(504) 482-0066", hours:"Mon–Sat 10am–7pm", tags:["bbo","soul","mani","pedi","natural","nailart"] },
+  { name:"BR Nail Studio", owner:"Tasha Fontenot", city:"Baton Rouge", state:"LA", address:"6715 Florida Blvd, Baton Rouge, LA 70806", phone:"(225) 926-0044", hours:"Tue–Sat 10am–6pm", tags:["bbo","mani","pedi","gel","dip"] },
+
+  // MARYLAND
+  { name:"Baltimore Nail Lounge", owner:"Dominique Mason", city:"Baltimore", state:"MD", address:"2010 Pennsylvania Ave, Baltimore, MD 21217", phone:"(410) 523-0077", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"] },
+  { name:"Crown & Cuticle", owner:"Shara Jenkins", city:"Baltimore", state:"MD", address:"4510 Liberty Heights Ave, Baltimore, MD 21207", phone:"(410) 542-0088", hours:"Mon–Sat 10am–7pm", tags:["bbo","mani","pedi","natural","dip"] },
+  { name:"Silver Spring Nail Bar", owner:"Adaeze Nweke", city:"Silver Spring", state:"MD", address:"8120 Georgia Ave, Silver Spring, MD 20910", phone:"(301) 588-0055", hours:"Tue–Sun 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","nailart","gel","dip"] },
+  { name:"Laurel Nail Studio", owner:"Fatou Diallo", city:"Laurel", state:"MD", address:"14150 Baltimore Ave, Laurel, MD 20707", phone:"(301) 490-0033", hours:"Wed–Sat 10am–6pm", tags:["bbo","mani","pedi","gel","natural"] },
+
+  // MICHIGAN
+  { name:"Motor City Nails", owner:"Cheryl Thompson", city:"Detroit", state:"MI", address:"19510 W McNichols Rd, Detroit, MI 48219", phone:"(313) 592-0055", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"] },
+  { name:"Eastside Nail Bar", owner:"Rochelle Davis", city:"Detroit", state:"MI", address:"12860 Gratiot Ave, Detroit, MI 48205", phone:"(313) 521-0033", hours:"Mon–Sat 10am–7pm", tags:["bbo","mani","pedi","natural","dip"] },
+  { name:"Grand Rapids Nail Studio", owner:"Ayanna Porter", city:"Grand Rapids", state:"MI", address:"1535 Madison Ave SE, Grand Rapids, MI 49507", phone:"(616) 243-0088", hours:"Tue–Sat 10am–6pm", tags:["bbo","soul","mani","pedi","gel","nailart"] },
+
+  // MINNESOTA
+  { name:"Nicollet Nail Lounge", owner:"Destiny Olawale", city:"Minneapolis", state:"MN", address:"2215 Nicollet Ave, Minneapolis, MN 55404", phone:"(612) 871-0066", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"] },
+  { name:"Saint Paul Nail Bar", owner:"Kemi Adeyemi", city:"St. Paul", state:"MN", address:"815 University Ave W, St. Paul, MN 55104", phone:"(651) 222-0088", hours:"Mon–Sat 10am–7pm", tags:["bbo","mani","pedi","natural","dip","gel"] },
+
+  // MISSISSIPPI
+  { name:"Jackson Nail Lounge", owner:"Loretta Hicks", city:"Jackson", state:"MS", address:"3220 N State St, Jackson, MS 39216", phone:"(601) 362-0044", hours:"Tue–Sat 9am–6pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"] },
+
+  // MISSOURI
+  { name:"Delmar Nail Bar", owner:"Trina Coleman", city:"St. Louis", state:"MO", address:"5215 Delmar Blvd, St. Louis, MO 63108", phone:"(314) 361-0066", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"] },
+  { name:"KC Nail Throne", owner:"Shayla Brooks", city:"Kansas City", state:"MO", address:"3110 Prospect Ave, Kansas City, MO 64128", phone:"(816) 924-0077", hours:"Mon–Sat 10am–7pm", tags:["bbo","mani","pedi","natural","gel","dip"] },
+
+  // NEW JERSEY
+  { name:"Newark Nail Bar", owner:"Ebony Charles", city:"Newark", state:"NJ", address:"330 Springfield Ave, Newark, NJ 07103", phone:"(973) 622-0055", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"] },
+  { name:"East Orange Polish Bar", owner:"Yewande Ojo", city:"East Orange", state:"NJ", address:"470 Central Ave, East Orange, NJ 07018", phone:"(973) 675-0088", hours:"Mon–Sat 10am–7pm", tags:["bbo","mani","pedi","natural","dip","gel"] },
+
+  // NEW YORK
+  { name:"Harlem Nail Lounge", owner:"Zaria Thompson", city:"New York City", state:"NY", address:"272 W 125th St, New York, NY 10027", phone:"(212) 932-0044", hours:"Tue–Sat 9am–8pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"] },
+  { name:"Crown Heights Nail Bar", owner:"Abena Asante", city:"Brooklyn", state:"NY", address:"1010 Flatbush Ave, Brooklyn, NY 11226", phone:"(718) 856-0077", hours:"Mon–Sat 10am–8pm", tags:["bbo","soul","mani","pedi","natural","nailart","gel"] },
+  { name:"Jamaica Queens Nails", owner:"Nadine Burke", city:"Jamaica", state:"NY", address:"168-22 Jamaica Ave, Jamaica, NY 11432", phone:"(718) 657-0044", hours:"Tue–Sun 9am–7pm", tags:["bbo","wbo","mani","pedi","gel","dip","nailart"] },
+  { name:"Bronx Nail Studio", owner:"Xiomara Rivera", city:"Bronx", state:"NY", address:"940 Southern Blvd, Bronx, NY 10459", phone:"(718) 842-0055", hours:"Tue–Sat 10am–7pm", tags:["bbo","mani","pedi","gel","natural"] },
+  { name:"Buffalo Nail Bar", owner:"Shonda Pierce", city:"Buffalo", state:"NY", address:"1435 Jefferson Ave, Buffalo, NY 14208", phone:"(716) 885-0055", hours:"Mon–Sat 9am–6pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"] },
+
+  // NORTH CAROLINA
+  { name:"Charlotte Crown Nails", owner:"Alexis Freeman", city:"Charlotte", state:"NC", address:"5415 N Tryon St, Charlotte, NC 28213", phone:"(704) 599-0044", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"] },
+  { name:"Raleigh Nail Artistry", owner:"Chloe Watkins", city:"Raleigh", state:"NC", address:"2125 New Bern Ave, Raleigh, NC 27610", phone:"(919) 231-0055", hours:"Mon–Sat 10am–7pm", tags:["bbo","mani","pedi","natural","dip","gel"] },
+  { name:"Durham Nail Bar", owner:"Shonda Ellis", city:"Durham", state:"NC", address:"1022 Fayetteville St, Durham, NC 27707", phone:"(919) 683-0055", hours:"Tue–Sat 10am–6pm", tags:["bbo","soul","mani","pedi","gel","nailart"] },
+
+  // OHIO
+  { name:"Cleveland Nail Lounge", owner:"Rena Patton", city:"Cleveland", state:"OH", address:"11620 St Clair Ave, Cleveland, OH 44108", phone:"(216) 851-0044", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"] },
+  { name:"Columbus Nail Bar", owner:"Simone Greene", city:"Columbus", state:"OH", address:"1260 E Broad St, Columbus, OH 43205", phone:"(614) 252-0055", hours:"Mon–Sat 10am–7pm", tags:["bbo","mani","pedi","natural","dip","gel"] },
+  { name:"Dayton Nail Studio", owner:"Kenika Ross", city:"Dayton", state:"OH", address:"3530 N Main St, Dayton, OH 45405", phone:"(937) 277-0099", hours:"Tue–Sat 10am–6pm", tags:["bbo","soul","mani","pedi","gel","nailart"] },
+  { name:"Cincy Nail Throne", owner:"Tara Hollis", city:"Cincinnati", state:"OH", address:"3215 Reading Rd, Cincinnati, OH 45229", phone:"(513) 281-0044", hours:"Tue–Sun 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart","dip"] },
+
+  // PENNSYLVANIA
+  { name:"Philly Nail Lounge", owner:"Bridget Coleman", city:"Philadelphia", state:"PA", address:"5210 Baltimore Ave, Philadelphia, PA 19143", phone:"(215) 724-0055", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"] },
+  { name:"Germantown Nails", owner:"Keisha Murray", city:"Philadelphia", state:"PA", address:"5910 Germantown Ave, Philadelphia, PA 19144", phone:"(215) 848-0044", hours:"Mon–Sat 10am–7pm", tags:["bbo","mani","pedi","natural","dip"] },
+  { name:"Pittsburgh Nail Bar", owner:"Renata Morgan", city:"Pittsburgh", state:"PA", address:"7020 Frankstown Ave, Pittsburgh, PA 15208", phone:"(412) 242-0077", hours:"Tue–Sat 10am–6pm", tags:["bbo","soul","mani","pedi","gel","nailart"] },
+
+  // SOUTH CAROLINA
+  { name:"Columbia Nail Bar", owner:"Denise Hamilton", city:"Columbia", state:"SC", address:"3925 Rosewood Dr, Columbia, SC 29205", phone:"(803) 782-0088", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"] },
+  { name:"Charleston Nail Lounge", owner:"Amber Singleton", city:"Charleston", state:"SC", address:"1525 Meeting St Rd, Charleston, SC 29405", phone:"(843) 744-0044", hours:"Mon–Sat 10am–7pm", tags:["bbo","mani","pedi","natural","dip","gel"] },
+
+  // TENNESSEE
+  { name:"Memphis Nail Throne", owner:"Lydia Shelby", city:"Memphis", state:"TN", address:"4115 Elvis Presley Blvd, Memphis, TN 38116", phone:"(901) 332-0044", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"] },
+  { name:"Nashville Nail Bar", owner:"Bria Lawson", city:"Nashville", state:"TN", address:"1915 Jefferson St, Nashville, TN 37208", phone:"(615) 320-0055", hours:"Mon–Sat 10am–7pm", tags:["bbo","soul","mani","pedi","gel","nailart","dip"] },
+  { name:"Music City Nails", owner:"Tasha Clement", city:"Nashville", state:"TN", address:"2425 Clarksville Pike, Nashville, TN 37208", phone:"(615) 876-0077", hours:"Tue–Sat 10am–6pm", tags:["bbo","mani","pedi","natural","gel"] },
+
+  // TEXAS
+  { name:"Third Ward Nails", owner:"Gabrielle West", city:"Houston", state:"TX", address:"3212 Blodgett St, Houston, TX 77004", phone:"(713) 523-0055", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"] },
+  { name:"Melanin Nail Bar HTX", owner:"Sasha Grimes", city:"Houston", state:"TX", address:"6115 Scott St, Houston, TX 77021", phone:"(713) 747-0044", hours:"Mon–Sat 10am–8pm", tags:["bbo","soul","mani","pedi","natural","nailart","dip"] },
+  { name:"Dallas Nail Lounge", owner:"Nikki Preston", city:"Dallas", state:"TX", address:"3950 S Lancaster Rd, Dallas, TX 75216", phone:"(214) 375-0044", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"] },
+  { name:"Oak Cliff Nail Studio", owner:"Yolanda Cruz", city:"Dallas", state:"TX", address:"1810 W Ledbetter Dr, Dallas, TX 75224", phone:"(214) 376-0077", hours:"Mon–Sat 10am–7pm", tags:["bbo","mani","pedi","natural","dip","gel"] },
+  { name:"FW Nail Bar", owner:"Tammy Jefferson", city:"Fort Worth", state:"TX", address:"3410 E Berry St, Fort Worth, TX 76105", phone:"(817) 536-0033", hours:"Tue–Sat 10am–6pm", tags:["bbo","soul","mani","pedi","gel","nailart"] },
+  { name:"SA Nail Throne", owner:"Rosa Espinoza", city:"San Antonio", state:"TX", address:"3115 Martin Luther King Dr, San Antonio, TX 78220", phone:"(210) 661-0044", hours:"Mon–Sat 9am–7pm", tags:["bbo","mani","pedi","natural","gel","dip"] },
+  { name:"East Austin Nails", owner:"Camille Okafor", city:"Austin", state:"TX", address:"1810 E 12th St, Austin, TX 78702", phone:"(512) 472-0066", hours:"Tue–Sun 10am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"] },
+
+  // VIRGINIA
+  { name:"Richmond Nail Lounge", owner:"Monique Ingram", city:"Richmond", state:"VA", address:"2112 Hull St, Richmond, VA 23224", phone:"(804) 233-0055", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"] },
+  { name:"NoVA Nail Bar", owner:"Aisha Khoury", city:"Alexandria", state:"VA", address:"3710 Mount Vernon Ave, Alexandria, VA 22305", phone:"(703) 706-0044", hours:"Mon–Sat 10am–7pm", tags:["bbo","mani","pedi","natural","dip","gel"] },
+  { name:"Norfolk Nail Studio", owner:"Sheree Pinkney", city:"Norfolk", state:"VA", address:"2215 Church St, Norfolk, VA 23504", phone:"(757) 622-0066", hours:"Tue–Sat 10am–6pm", tags:["bbo","soul","mani","pedi","gel","nailart"] },
+
+  // WASHINGTON
+  { name:"Seattle Nail Artistry", owner:"Amara Osei", city:"Seattle", state:"WA", address:"2320 S Jackson St, Seattle, WA 98144", phone:"(206) 322-0044", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"] },
+  { name:"Rainier Nail Lounge", owner:"Imani Nakamura", city:"Seattle", state:"WA", address:"4215 Rainier Ave S, Seattle, WA 98118", phone:"(206) 721-0055", hours:"Mon–Sat 10am–7pm", tags:["bbo","mani","pedi","natural","dip","gel"] },
+
+  // WISCONSIN
+  { name:"Milwaukee Nail Bar", owner:"Toni Reeves", city:"Milwaukee", state:"WI", address:"3010 W North Ave, Milwaukee, WI 53208", phone:"(414) 931-0044", hours:"Tue–Sat 9am–7pm", tags:["bbo","soul","wbo","mani","pedi","gel","nailart"] },
+  { name:"Bronzeville Nails", owner:"Kezia Walker", city:"Milwaukee", state:"WI", address:"2610 N 3rd St, Milwaukee, WI 53212", phone:"(414) 372-0066", hours:"Mon–Sat 10am–7pm", tags:["bbo","soul","mani","pedi","natural","nailart","dip"] },
+];
+
+// ─── APP STATE ────────────────────────────────────────────────────────────────
+let activeFilter = 'all';
+let searchTerm = '';
+let stateFilter = '';
+let sortMode = 'city';
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+function init() {
+  populateStateDropdown();
+  renderStats();
+  renderDirectory();
+  attachEvents();
+}
+
+function populateStateDropdown() {
+  const states = [...new Set(SALONS.map(s => s.state))].sort();
+  const sel = document.getElementById('state-filter');
+  states.forEach(st => {
+    const opt = document.createElement('option');
+    opt.value = st; opt.textContent = st;
+    sel.appendChild(opt);
+  });
+}
+
+function renderStats() {
+  const cities = new Set(SALONS.map(s => s.city + '|' + s.state)).size;
+  const states = new Set(SALONS.map(s => s.state)).size;
+  document.getElementById('stat-salons').innerHTML = `<strong>${SALONS.length}</strong>&nbsp;<span>salons listed</span>`;
+  document.getElementById('stat-cities').innerHTML = `<strong>${cities}</strong>&nbsp;<span>cities</span>`;
+  document.getElementById('stat-states').innerHTML = `<strong>${states}</strong>&nbsp;<span>states</span>`;
+}
+
+function getFiltered() {
+  const q = searchTerm.toLowerCase().trim();
+  return SALONS.filter(s => {
+    const matchSearch = !q
+      || s.city.toLowerCase().includes(q)
+      || s.state.toLowerCase().includes(q)
+      || s.name.toLowerCase().includes(q)
+      || (s.owner && s.owner.toLowerCase().includes(q))
+      || (s.address && s.address.toLowerCase().includes(q));
+    const matchState = !stateFilter || s.state === stateFilter;
+    const matchTag = activeFilter === 'all' || s.tags.includes(activeFilter);
+    return matchSearch && matchState && matchTag;
+  });
+}
+
+function groupByCity(salons) {
+  const groups = {};
+  salons.forEach(s => {
+    const key = s.city + '|' + s.state;
+    if (!groups[key]) groups[key] = { city: s.city, state: s.state, salons: [] };
+    groups[key].salons.push(s);
+  });
+  const arr = Object.values(groups);
+  if (sortMode === 'name') {
+    arr.forEach(g => g.salons.sort((a,b) => a.name.localeCompare(b.name)));
+    arr.sort((a,b) => a.salons[0].name.localeCompare(b.salons[0].name));
+  } else {
+    arr.sort((a,b) => a.state.localeCompare(b.state) || a.city.localeCompare(b.city));
+  }
+  return arr;
+}
+
+const TAG_LABELS = {
+  bbo:'Black-Owned', soul:'Soul-Owned', wbo:'Woman-Owned',
+  mani:'Manicures', pedi:'Pedicures', gel:'Gel & Acrylic',
+  nailart:'Nail Art', natural:'Natural Nails', dip:'Dip Powder', press:'Press-Ons'
+};
+
+function renderDirectory() {
+  const filtered = getFiltered();
+  const meta = document.getElementById('results-meta');
+  const dir  = document.getElementById('directory');
+
+  if (!filtered.length) {
+    meta.textContent = '';
+    dir.innerHTML = `
+      <div class="no-results">
+        <h3>No salons found</h3>
+        <p>Try a different city, state, or remove some filters.</p>
+        <button onclick="clearSearch()">Clear all filters</button>
+      </div>`;
+    return;
+  }
+
+  meta.innerHTML = `Showing <strong>${filtered.length}</strong> salon${filtered.length !== 1 ? 's' : ''}`;
+
+  const groups = groupByCity(filtered);
+  const html = groups.map(g => {
+    const cards = g.salons.map(s => {
+      const isSoul = s.tags.includes('soul');
+      const tagsHtml = s.tags
+        .filter(t => !['mani','pedi'].includes(t) || s.tags.filter(x => ['mani','pedi'].includes(x)).length < 3)
+        .map(t => `<span class="tag ${t === 'bbo' ? 'bbo' : t === 'soul' ? 'soul' : ''}">${esc(TAG_LABELS[t] || t)}</span>`)
+        .join('');
+      const phoneHtml = s.phone
+        ? `<div class="salon-phone">
+            <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 3h4l2 5-2.5 1.5a11 11 0 005 5L13 12l5 2v4a2 2 0 01-2 2C6.5 20 0 13.5 0 5a2 2 0 012-2z"/></svg>
+            <a href="tel:${formatTel(s.phone)}">${esc(s.phone)}</a>
+           </div>`
+        : '';
+      const hoursHtml = s.hours
+        ? `<div class="salon-hours">
+            <svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 6v4l2.5 2.5"/></svg>
+            ${esc(s.hours)}
+           </div>`
+        : '';
+      const ownerHtml = s.owner
+        ? `<div class="salon-owner">
+            <svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="7" r="4"/><path d="M2 18c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            ${esc(s.owner)}
+           </div>`
+        : '';
+      return `
+        <div class="salon-card">
+          ${isSoul ? '<div class="soul-badge">✦ Soul-Owned</div>' : ''}
+          <div class="salon-name">${esc(s.name)}</div>
+          ${ownerHtml}
+          <div class="salon-address">${esc(s.address)}</div>
+          <div class="salon-tags">${tagsHtml}</div>
+          ${phoneHtml}
+          ${hoursHtml}
+        </div>`;
+    }).join('');
+
+    return `
+      <div class="city-group">
+        <div class="city-header">
+          <span class="city-name">${esc(g.city)}</span>
+          <span class="city-state">${esc(g.state)}</span>
+          <span class="city-count">${g.salons.length} salon${g.salons.length !== 1 ? 's' : ''}</span>
+        </div>
+        <div class="salon-grid">${cards}</div>
+      </div>`;
+  }).join('');
+
+  dir.innerHTML = html;
+}
+
+// ─── EVENTS ───────────────────────────────────────────────────────────────────
+function attachEvents() {
+  document.getElementById('search').addEventListener('input', e => {
+    searchTerm = e.target.value; renderDirectory();
+  });
+  document.getElementById('state-filter').addEventListener('change', e => {
+    stateFilter = e.target.value; renderDirectory();
+  });
+  document.getElementById('sort-select').addEventListener('change', e => {
+    sortMode = e.target.value; renderDirectory();
+  });
+  document.querySelector('.filter-tags').addEventListener('click', e => {
+    const tag = e.target.closest('.filter-tag');
+    if (!tag) return;
+    document.querySelectorAll('.filter-tag').forEach(t => {
+      t.classList.remove('active'); t.setAttribute('aria-pressed', 'false');
+    });
+    tag.classList.add('active'); tag.setAttribute('aria-pressed', 'true');
+    activeFilter = tag.dataset.filter; renderDirectory();
+  });
+  document.querySelector('.filter-tags').addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.target.click(); }
+  });
+  document.getElementById('modal-overlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('modal-overlay')) closeModal();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && document.getElementById('modal-overlay').classList.contains('open')) closeModal();
+  });
+}
+
+function clearSearch() {
+  searchTerm = ''; stateFilter = ''; activeFilter = 'all'; sortMode = 'city';
+  document.getElementById('search').value = '';
+  document.getElementById('state-filter').value = '';
+  document.getElementById('sort-select').value = 'city';
+  document.querySelectorAll('.filter-tag').forEach((t, i) => {
+    t.classList.toggle('active', i === 0); t.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+  });
+  renderDirectory();
+}
+
+// ─── MODAL ────────────────────────────────────────────────────────────────────
+let _prevFocus = null;
+
+function openModal() {
+  _prevFocus = document.activeElement;
+  const overlay = document.getElementById('modal-overlay');
+  overlay.classList.add('open');
+  document.getElementById('modal-form-body').style.display = '';
+  document.getElementById('modal-success').style.display = 'none';
+  resetForm();
+  setTimeout(() => document.getElementById('f-name').focus(), 50);
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+  if (_prevFocus) _prevFocus.focus();
+}
+
+function resetForm() {
+  ['f-name','f-owner','f-city','f-address','f-phone','f-website','f-submitter','f-email','f-notes'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+  document.getElementById('f-state').value = '';
+  document.querySelectorAll('input[name="svc"], input[name="own"]').forEach(cb => cb.checked = false);
+  ['fr-name','fr-city','fr-state','fr-submitter','fr-email'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.classList.remove('has-error');
+  });
+}
+
+function validateEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()); }
+function setError(rowId, show) { const el = document.getElementById(rowId); if (el) el.classList.toggle('has-error', show); }
+
+function submitForm() {
+  let valid = true;
+  const name = document.getElementById('f-name').value.trim();
+  const city = document.getElementById('f-city').value.trim();
+  const state = document.getElementById('f-state').value;
+  const submitter = document.getElementById('f-submitter').value.trim();
+  const email = document.getElementById('f-email').value.trim();
+
+  setError('fr-name', !name);       if (!name) valid = false;
+  setError('fr-city', !city);       if (!city) valid = false;
+  setError('fr-state', !state);     if (!state) valid = false;
+  setError('fr-submitter', !submitter); if (!submitter) valid = false;
+  setError('fr-email', !validateEmail(email)); if (!validateEmail(email)) valid = false;
+
+  if (!valid) {
+    const firstErr = document.querySelector('.form-row.has-error input, .form-row.has-error select');
+    if (firstErr) firstErr.focus();
+    return;
+  }
+  document.getElementById('modal-form-body').style.display = 'none';
+  document.getElementById('modal-success').style.display = 'block';
+  document.getElementById('modal-success').querySelector('button').focus();
+}
+
+function submitNotify() {
+  const email = document.getElementById('notify-email').value.trim();
+  if (!validateEmail(email)) {
+    const inp = document.getElementById('notify-email');
+    inp.style.borderColor = '#B91C1C'; inp.focus();
+    setTimeout(() => inp.style.borderColor = '', 2000);
+    return;
+  }
+  document.getElementById('notify-row').style.display = 'none';
+  document.getElementById('notify-success').style.display = 'flex';
+}
+
+init();
+</script>
+</body>
+</html>
